@@ -1,0 +1,106 @@
+# Aria Symphony
+
+Game ritme penerbangan untuk Windows yang dibuat dengan Unity 6000.6.11f1 dan Universal Render Pipeline. Pilih satu pilot, arahkan pesawat ke posisi not, lalu tekan J atau K ketika not mencapai garis penilaian. Musik tetap pada tempo aslinya ketika kecepatan penerbangan meningkat.
+
+![Gameplay Aria Symphony](Docs/Screenshots/Gameplay.png)
+
+## Menjalankan di Unity
+
+1. Buka proyek ini melalui Unity Hub menggunakan Unity 6000.6.11f1.
+2. Buka `Assets/Scenes/AriaSymphony.unity`.
+3. Tekan Play, pilih pilot serta Normal atau Hard, kemudian klik **Mulai Terbang**.
+4. Gunakan tampilan Game berasio 16:9. Antarmuka juga menyesuaikan ukuran lain tanpa memotong area menu.
+
+## Kontrol
+
+| Tombol | Fungsi |
+| --- | --- |
+| A / panah kiri | Ambil not panah kiri dan pindah ke kiri; tetap dapat dipakai untuk perpindahan bebas |
+| D / panah kanan | Ambil not panah kanan dan pindah ke kanan; tetap dapat dipakai untuk perpindahan bebas |
+| J | Ambil not hijau |
+| K | Ambil not biru |
+| Escape | Jeda / lanjutkan |
+
+Mulai di jalur tengah selama 20 detik pertama. Ketika not panah kuning mencapai pesawat, tekan A atau D sesuai arahnya. Pesawat berpindah, kemudian not J/K berikutnya berada di jalur tersebut sampai pergantian berikutnya. Panah ditampilkan di jalur asal dan tetap mendapat penilaian timing, skor, combo, serta energi. J/K tidak mengambil not panah.
+
+Perpindahan bebas tetap tersedia. Chart hanya meminta perpindahan tanpa panah pada sebagian kecil bagian. Pada permainan manual, pesawat perlu berada dekat posisi not J/K. Penekanan tombol tambahan yang tidak mengenai not tidak memberikan poin. Selama Auto-note, pemain boleh tetap menggerakkan pesawat dan menekan tombol tanpa penilaian ganda. Panah yang diambil otomatis tidak memindahkan pesawat; pemain tetap memakai A/D untuk mengarahkannya.
+
+## Menjalankan build Windows
+
+Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
+
+## Pilot dan skill
+
+Nama pilot merupakan nama sementara untuk prototipe. Setiap pilot memiliki satu kemampuan.
+
+| Pilot | Skill | Efek |
+| --- | --- | --- |
+| Aria | Auto-note | Semua not di semua jalur otomatis Perfect selama 10 detik; pesawat tidak bergerak otomatis. Kamera zoom out dan penerbangan mendapat tambahan kecepatan sementara. |
+| Kael | Judgment Up | Selama 20 detik, Hit menjadi Good dan Good menjadi Perfect; Miss tetap Miss. |
+| Lyra | Rhythm Assist | Memperlebar toleransi Hit/Good sepanjang lagu; toleransi Perfect tetap. |
+| Nova | Encore | Menyelamatkan satu calon Miss menjadi Hit; siap kembali setelah 10 detik permainan. |
+
+Skill aktif terpicu otomatis saat energi penuh. Setiap Hit, Good, atau Perfect mengisi energi dengan nilai yang sama. Energi tidak diisi selama efek aktif. Semua pilot tersedia untuk pengujian; aturan pembukaan Auto-note belum diputuskan.
+
+## Penilaian
+
+Miss = 0, Hit = 40, Good = 70, Perfect = 100. Total poin menggunakan hasil akhir setelah skill. Setiap not hanya dihitung sekali.
+
+| Kondisi | Rank |
+| --- | --- |
+| Semua not Perfect | EX |
+| Tidak ada Miss, tetapi tidak semuanya Perfect | SSS |
+| Lebih dari 0% sampai 5% Miss | A |
+| Lebih dari 5% sampai 10% Miss | B |
+| Lebih dari 10% sampai 25% Miss | C |
+| Lebih dari 25% Miss | D |
+
+Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempertahankan kecepatan. Dua Miss berturut-turut mengembalikan kecepatan dasar ke awal. Keberhasilan berikutnya memutus rangkaian Miss. Pause membekukan audio, waktu penilaian, durasi boost, dan cooldown.
+
+## Lagu dan chart
+
+- Lagu: **With Glory I Shall Fall**, file MP3 yang diberikan pengguna, durasi sekitar 3 menit 53 detik.
+- Normal: 363 not, termasuk 14 panah; jalur bertahan sekitar 13 detik per bagian dan hanya ada 2 pergantian tanpa panah.
+- Hard: 577 not, termasuk 19 panah; jalur bertahan sekitar 10 detik per bagian dan hanya ada 2 pergantian tanpa panah.
+- Keduanya dimulai di tengah selama 20 detik. Rute berulang: tengah, kiri, tengah, kanan, tengah. Pergantian mengikuti not yang tersedia setelah durasi bagian terlewati.
+- Data chart: `Assets/Aria/Resources/Charts/Normal.json` dan `Hard.json`.
+- Nilai `type`: 0 = J, 1 = K, 2 = panah kiri/A, 3 = panah kanan/D. `lane` pada panah adalah jalur tujuan; gambar panah muncul pada jalur asal. Panah mengganti satu not biasa sehingga jumlah total not tidak bertambah.
+- Chart awal menggunakan estimasi pola ketukan rekaman, penyelarasan ke onset audio, dan pola jalur yang ditentukan. Ini bukan transkripsi atau chart final yang sudah diperiksa secara musikal pada setiap not.
+- Grid awal: 106,667 ketukan per menit, offset 0,253 detik. Angka ini adalah pilihan grid prototipe; estimasi analisis juga menemukan kandidat terkait sekitar 160 BPM.
+- Profil kecepatan dan kapasitas energi disimpan bersama setiap chart sehingga lagu lain dapat memiliki pengaturan berbeda.
+- Jendela awal: Perfect 55 ms, Good 115 ms, Hit 180 ms. Rhythm Assist mempertahankan Perfect 55 ms dan memperlebar Good menjadi 155 ms serta Hit menjadi 270 ms. Semua nilai merupakan titik awal playtest.
+
+`Tools/analyze_song.py` dan `Tools/build_charts.py` mendokumentasikan proses pembuatan chart. Keduanya memakai NumPy/SciPy pada lingkungan pengembangan; player Unity tidak memerlukan Python. Pemain tidak melihat timestamp atau hitung mundur tiap not.
+
+## Struktur proyek
+
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| `Assets/Aria/Scripts/RhythmSession.cs` | Penilaian, skor, combo, rank, kecepatan dasar, energi, dan empat skill |
+| `Assets/Aria/Scripts/FlightGame.cs` | Input, jam audio DSP, pause, pemutaran lagu, serta alur menu sampai hasil |
+| `Assets/Aria/Scripts/FlightWorld.cs` | Pesawat, lintasan, tampilan not, lingkungan, dan kamera |
+| `Assets/Aria/Scripts/FlightUI.cs` | Menu, HUD, pemilihan pilot, jeda, hasil, serta volume musik/efek |
+| `Assets/Aria/Shaders` | Shader lintasan, sinyal neon, dan langit |
+| `AgentScripts/BuildAria.cs` | Membuat ulang scene, material, pengaturan audio, dan referensi UI melalui Editor |
+| `AgentScripts/VerifyRhythmRules.cs` | Pemeriksaan deterministik aturan permainan |
+| `AgentScripts/Playthrough.cs` | Penggerak input khusus verifikasi Editor; tidak masuk build |
+| `Docs/PRD.md` | PRD yang menjadi acuan |
+
+## Memeriksa aturan permainan
+
+Dengan proyek terbuka dan Unity CLI tersedia, jalankan dari PowerShell di folder proyek:
+
+```powershell
+unity command script run --caller plugin --skill unity-pipeline --project-path "C:\UnityProjects\Aria Symphony" --format json -- --file AgentScripts/VerifyRhythmRules.cs --entry VerifyRhythmRules.Run
+py -3.13 Tools/verify_charts.py
+```
+
+35 pemeriksaan aturan meliputi batas rank, skor, reset kecepatan, boost, Encore, timing, not panah, dan pencegahan penilaian ganda. Pemeriksaan chart terpisah memeriksa intro tengah, jarak pergantian jalur, arah tujuan, serta proporsi perpindahan dengan panah. Laporan pengujian ada di `Docs/Validation.md`.
+
+## Aset dan sumber
+
+Ilustrasi karakter serta jacket diambil dari aset Aria Symphony yang sebelumnya sudah dibuat di folder proyek desain. Pesawat, lintasan, dan lingkungan dibentuk oleh kode dalam proyek ini. Audio musik berasal dari file yang diberikan pengguna; tidak ada klaim lisensi redistribusi yang disertakan dari sumber file tersebut. Tidak ada pengunduhan aset pihak ketiga tambahan untuk runtime.
+
+## Lingkup versi ini
+
+Versi ini merupakan prototipe satu lagu dengan dua chart dan empat skill. Tidak ada boss, rintangan, multiplayer, atau sistem HP. Penyesuaian chart, keseimbangan skill, timing perangkat, dan identitas final pilot tetap menjadi pekerjaan playtest berikutnya.

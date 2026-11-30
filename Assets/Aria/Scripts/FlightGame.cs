@@ -1,0 +1,267 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace AriaSymphony
+{
+    public sealed class FlightGame : MonoBehaviour
+    {
+        [SerializeField] AudioClip song;
+        [SerializeField] TextAsset normalChart;
+        [SerializeField] TextAsset hardChart;
+        [SerializeField] FlightWorld world;
+        [SerializeField] FlightUI ui;
+        SongChart[] charts;
+        AudioSource music;
+        AudioSource effects;
+        AudioClip tapSound;
+        AudioClip clickSound;
+        AudioClip finishSound;
+        double dspStart;
+        double pausedDsp;
+        double stoppedTime;
+        int lane = 1;
+        public FlightState State { get; private set; } = FlightState.Menu;
+        public RhythmSession Session { get; private set; }
+        public int SelectedCharacter { get; private set; }
+        public int SelectedDifficulty { get; private set; }
+        public SongChart CurrentChart => charts[SelectedDifficulty];
+        public double SongTime => State == FlightState.Playing ? AudioSettings.dspTime - dspStart : stoppedTime;
+        public float MusicVolume { get; private set; }
+        public float EffectsVolume { get; private set; }
+        public int Lane => lane;
+        public AudioSource MusicSource => music;
+
+        void Awake()
+        {
+            if (song == null || normalChart == null || hardChart == null || world == null || ui == null)
+                throw new InvalidOperationException("Scene Aria Symphony belum lengkap. Jalankan scene builder.");
+            charts = new[] { JsonUtility.FromJson<SongChart>(normalChart.text), JsonUtility.FromJson<SongChart>(hardChart.text) };
+            foreach (var chart in charts) chart.Validate();
+            MusicVolume = PlayerPrefs.GetFloat("Aria.MusicVolume", .65f);
+            EffectsVolume = PlayerPrefs.GetFloat("Aria.EffectsVolume", .24f);
+            music = gameObject.AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.spatialBlend = 0;
+            music.clip = song;
+            music.volume = MusicVolume;
+            effects = gameObject.AddComponent<AudioSource>();
+            effects.playOnAwake = false;
+            effects.spatialBlend = 0;
+            effects.volume = EffectsVolume;
+            tapSound = Tone("MusicalTap", .065f, 1046, 1568);
+            clickSound = Tone("FlightDeckClick", .035f, 480, 660);
+            finishSound = Tone("FlightComplete", .48f, 523, 1046);
+            world.Initialize();
+            ui.Bind(this);
+            ui.Show(State);
+        }
+
+        void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && (State == FlightState.Playing || State == FlightState.Paused)) TogglePause();
+            if (State == FlightState.Paused) return;
+            float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
+            if (State != FlightState.Playing)
+            {
+                world.Render(delta, 10, 1, false, 0);
+                return;
+            }
+            double time = SongTime;
+            if (keyboard != null)
+            {
+                if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) Move(-1);
+                if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) Move(1);
+                if (keyboard.jKey.wasPressedThisFrame) PressNote(0);
+                if (keyboard.kKey.wasPressedThisFrame) PressNote(1);
+            }
+            var notes = Session.Chart.notes;
+            for (int i = 0; i < notes.Length; i++)
+            {
+                if (Session.Results[i] != Judgement.Pending) continue;
+                if (notes[i].time > time) break;
+                if (Session.AutoActive(notes[i].time)) Resolve(i, Judgement.Perfect, notes[i].time);
+                else if (time > notes[i].time + Session.HitWindow) Resolve(i, Judgement.Miss, time);
+            }
+            float pulse = Mathf.Pow(Mathf.Max(0, Mathf.Cos((float)(time - CurrentChart.offset) * CurrentChart.bpm / 60 * Mathf.PI * 2)), 12);
+            world.Render(delta, Session.SpeedAt(time), lane, Session.AutoActive(time), pulse);
+            world.ShowNotes(CurrentChart, Session.Results, time);
+            ui.UpdateHud(Session, time, song.length, delta);
+            if (time >= song.length + .1) CompleteRun();
+        }
+
+        public void SelectCharacter(int index)
+        {
+            if (State != FlightState.Menu || index < 0 || index > 3) return;
+            SelectedCharacter = index;
+            effects.PlayOneShot(clickSound);
+            ui.Select(SelectedCharacter,SelectedDifficulty);
+        }
+
+        public void SelectDifficulty(int index)
+        {
+            if (State != FlightState.Menu || index < 0 || index > 1) return;
+            SelectedDifficulty = index;
+            effects.PlayOneShot(clickSound);
+            ui.Select(SelectedCharacter,SelectedDifficulty);
+        }
+
+        public void StartRun()
+        {
+            music.Stop();
+            effects.Stop();
+            Session = new RhythmSession(CurrentChart,(SkillKind)SelectedCharacter);
+            world.ResetFlight();
+            lane = 1;
+            stoppedTime = 0;
+            dspStart = AudioSettings.dspTime + .75;
+            music.pitch = 1;
+            music.timeSamples = 0;
+            music.PlayScheduled(dspStart);
+            State = FlightState.Playing;
+            ui.Select(SelectedCharacter,SelectedDifficulty);
+            ui.Show(State);
+        }
+
+        public void Move(int direction)
+        {
+            if (State != FlightState.Playing) return;
+            double now = SongTime;
+            int candidate = -1;
+            double nearest = Session.HitWindow + .001;
+            bool automatic = Session.AutoActive(now);
+            for (int i = 0; i < CurrentChart.notes.Length; i++)
+            {
+                var note = CurrentChart.notes[i];
+                if (note.time > now + Session.HitWindow) break;
+                if (!note.IsDirection || note.Direction != direction) continue;
+                if (Session.Results[i] != Judgement.Pending && !automatic) continue;
+                double error = Math.Abs(note.time - now);
+                if (error <= nearest) { candidate = i; nearest = error; }
+            }
+            if (candidate >= 0)
+            {
+                lane = CurrentChart.notes[candidate].lane;
+                if (!automatic) Resolve(candidate,Session.JudgeTiming(nearest),now);
+                else effects.PlayOneShot(clickSound,.35f);
+            }
+            else lane = Mathf.Clamp(lane + direction,0,2);
+        }
+
+        public void PressNote(int type)
+        {
+            if (State != FlightState.Playing || SongTime < 0 || type < 0 || type > 1) return;
+            double now = SongTime;
+            if (Session.AutoActive(now))
+            {
+                effects.PlayOneShot(clickSound,.35f);
+                return;
+            }
+            int candidate = -1;
+            double nearest = Session.HitWindow + .001;
+            for (int i = 0; i < CurrentChart.notes.Length; i++)
+            {
+                var note=CurrentChart.notes[i];
+                if (note.time > now + Session.HitWindow) break;
+                if (Session.Results[i] != Judgement.Pending || note.type != type || Math.Abs(world.LanePosition - note.lane) > .62f) continue;
+                double error = Math.Abs(note.time-now);
+                if (error <= nearest) { candidate=i; nearest=error; }
+            }
+            if (candidate >= 0) Resolve(candidate,Session.JudgeTiming(nearest),now);
+        }
+
+        void Resolve(int index,Judgement raw,double time)
+        {
+            if (!Session.Resolve(index,raw,time)) return;
+            var result=Session.Results[index];
+            ui.Feedback(result);
+            world.Impact(CurrentChart.notes[index].DisplayLane,result);
+            if (result != Judgement.Miss) effects.PlayOneShot(tapSound,result==Judgement.Perfect?.45f:.28f);
+        }
+
+        public void TogglePause()
+        {
+            if (State == FlightState.Playing)
+            {
+                stoppedTime=SongTime;
+                pausedDsp=AudioSettings.dspTime;
+                music.Pause();
+                effects.Stop();
+                State=FlightState.Paused;
+            }
+            else if (State == FlightState.Paused)
+            {
+                dspStart += AudioSettings.dspTime-pausedDsp;
+                // A pause during the pre-roll needs a new scheduled start.
+                if (stoppedTime < 0) music.PlayScheduled(dspStart);
+                else music.UnPause();
+                State=FlightState.Playing;
+            }
+            else return;
+            ui.Show(State);
+        }
+
+        public void ShowMenu()
+        {
+            music.Stop();
+            effects.Stop();
+            State=FlightState.Menu;
+            stoppedTime=0;
+            world.HideNotes();
+            ui.Show(State);
+            ui.Select(SelectedCharacter,SelectedDifficulty);
+        }
+
+        void CompleteRun()
+        {
+            double now=SongTime;
+            for(int i=0;i<Session.Results.Length;i++)
+                if(Session.Results[i]==Judgement.Pending) Session.Resolve(i,Judgement.Miss,now);
+            stoppedTime=now;
+            music.Stop();
+            world.HideNotes();
+            State=FlightState.Results;
+            ui.ShowResults(Session);
+            effects.PlayOneShot(finishSound,.7f);
+        }
+
+        public void SetMusicVolume(float value)
+        {
+            MusicVolume=Mathf.Clamp01(value);
+            music.volume=MusicVolume;
+            PlayerPrefs.SetFloat("Aria.MusicVolume",MusicVolume);
+        }
+
+        public void SetEffectsVolume(float value)
+        {
+            EffectsVolume=Mathf.Clamp01(value);
+            effects.volume=EffectsVolume;
+            PlayerPrefs.SetFloat("Aria.EffectsVolume",EffectsVolume);
+        }
+
+        static AudioClip Tone(string name,float seconds,float low,float high)
+        {
+            const int rate=44100;
+            var data=new float[(int)(rate*seconds)];
+            float phase=0;
+            for(int i=0;i<data.Length;i++)
+            {
+                float t=(float)i/rate;
+                phase += Mathf.Lerp(low,high,t/seconds)*2*Mathf.PI/rate;
+                float envelope=Mathf.Min(1,t/.005f)*Mathf.Min(1,(seconds-t)/.005f)*Mathf.Exp(-t/seconds*4);
+                data[i]=Mathf.Sin(phase)*envelope*.32f;
+            }
+            var clip=AudioClip.Create(name,data.Length,1,rate,false);
+            clip.SetData(data,0);
+            return clip;
+        }
+
+        void OnDestroy()
+        {
+            if(tapSound!=null) Destroy(tapSound);
+            if(clickSound!=null) Destroy(clickSound);
+            if(finishSound!=null) Destroy(finishSound);
+        }
+    }
+}

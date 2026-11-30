@@ -1,0 +1,14 @@
+{
+  "buildId": "build_5e5a00149c66",
+  "result": "Succeeded",
+  "platform": "StandaloneWindows64",
+  "outputPath": "C:/UnityProjects/Aria Symphony/Builds/AriaSymphony/AriaSymphony.exe",
+  "totalSizeBytes": 143449267,
+  "buildTimeMs": 35525,
+  "buildStartedAt": "2026-11-30T10:46:32.7748272Z",
+  "buildEndedAt": "2026-11-30T10:47:08.3003420Z",
+  "totalWarnings": 509,
+  "totalErrors": 0,
+  "warningOrigin": "Preinstalled com.unity.ai.inference: Sentis and ConvGeneric shaders; zero Aria shader warnings",
+  "nativeStartup": "Process stayed alive and responsive; no exception found; D3D12 info queue diagnostic present; not a native playthrough"
+}
