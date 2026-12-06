@@ -79,6 +79,29 @@ public static class VerifyRhythmRules
         try { var invalid=Chart(); invalid.notes[0].type=2; invalid.notes[0].lane=2; invalid.Validate(); }
         catch(ArgumentException) { invalidRejected=true; }
         Check(invalidRejected,"Impossible arrow destination is rejected");
+        var spaceChart=Chart(); spaceChart.notes[0].type=4; spaceChart.notes[0].lane=0;
+        spaceChart.Validate();
+        Check(spaceChart.notes[0].IsSpace && !spaceChart.notes[0].IsDirection && spaceChart.notes[0].DisplayLane==1,"Space is a centered full-width note, not a direction");
+        var space=new RhythmSession(spaceChart,SkillKind.RhythmAssist);
+        space.Resolve(0,Judgement.Perfect,.5);
+        Check(space.Score==100 && space.Combo==1 && space.SpeedProgress==1,"Space grades once with ordinary score, combo and speed");
+        Check(!space.Resolve(0,Judgement.Perfect,.5) && space.Score==100,"Space cannot score twice");
+        var autoChart=Chart(); autoChart.notes[20].type=4;
+        var autoSpace=new RhythmSession(autoChart,SkillKind.AutoNote);
+        for(int i=0;i<20;i++) autoSpace.Resolve(i,Judgement.Perfect,i);
+        autoSpace.Resolve(20,Judgement.Miss,20);
+        Check(autoSpace.Results[20]==Judgement.Perfect && autoSpace.Energy==0,"Auto-note covers Space without charging energy recursively");
+        var judgmentSpace=new RhythmSession(autoChart,SkillKind.JudgmentUp);
+        for(int i=0;i<20;i++) judgmentSpace.Resolve(i,Judgement.Perfect,i);
+        judgmentSpace.Resolve(20,Judgement.Good,20);
+        Check(judgmentSpace.Results[20]==Judgement.Perfect,"Judgment Up covers Space");
+        var encoreSpace=new RhythmSession(spaceChart,SkillKind.Encore);
+        encoreSpace.Resolve(0,Judgement.Miss,1);
+        Check(encoreSpace.Results[0]==Judgement.Hit && encoreSpace.Score==40 && encoreSpace.EncoreReadyAt==11,"Encore rescues one full-width Space note");
+        invalidRejected=false;
+        try { var invalid=Chart(); invalid.notes[0].type=5; invalid.Validate(); }
+        catch(ArgumentException) { invalidRejected=true; }
+        Check(invalidRejected,"Unknown note types above Space are rejected");
         return checks+" deterministic gameplay checks passed";
     }
 }

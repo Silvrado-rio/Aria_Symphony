@@ -50,7 +50,7 @@ namespace AriaSymphony
             for (int i = 0; i < 3; i++)
             {
                 receptors[i] = Ring("LaneReceptor" + i, root, 1, .035f);
-                receptors[i].transform.localPosition = new Vector3((i - 1) * 3.2f, .035f, 0);
+                receptors[i].transform.localPosition = new Vector3((i - 1) * 3.2f, .035f, FlightWorld.JudgementZ);
                 receptors[i].transform.localRotation = Quaternion.Euler(90, 0, 0);
                 aura[i] = Ring("SkillOrbit" + i, root, 1, .028f);
                 aura[i].gameObject.SetActive(false);
@@ -125,7 +125,7 @@ namespace AriaSymphony
             burst.age = 0;
             burst.color = color;
             burst.miss = judgement == Judgement.Miss;
-            burst.ring.transform.position = new Vector3((lane - 1) * 3.2f, .8f, .1f);
+            burst.ring.transform.position = new Vector3((lane - 1) * 3.2f, .8f, FlightWorld.JudgementZ);
             burst.ring.transform.rotation = camera.transform.rotation;
             burst.ring.transform.localScale = Vector3.one;
             burst.ring.gameObject.SetActive(true);

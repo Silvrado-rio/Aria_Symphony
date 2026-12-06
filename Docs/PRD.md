@@ -56,6 +56,7 @@ Rank rendah tidak menghentikan lagu. Rancangan awal memungkinkan pemain mengikut
 
 - Pesawat bergerak maju otomatis.
 - J dan K mengambil not hijau dan biru. A dan D mengambil not panah kiri dan kanan sekaligus memindahkan pesawat satu jalur sesuai tujuan panah. Tombol panah keyboard juga didukung untuk arah.
+- Spasi mengambil satu garis kuning yang membentang di ketiga jalur. Input berlaku dari kiri, tengah, atau kanan tanpa memindahkan pesawat; not ini berupa satu kali tekan, bukan not tahan.
 - Pemain tetap dapat berpindah posisi tanpa menunggu atau mengambil not arah, tetapi chart lebih sering memandu pergantian dengan panah.
 - Lagu dimulai dengan not di tengah selama 20 detik. Selanjutnya pesawat bertahan di satu jalur selama beberapa waktu; setelah panah diambil, not biasa berikutnya berada di jalur tujuan tersebut sampai pergantian berikutnya.
 - Panah muncul di jalur asal dan dinilai menurut timing. Pada not biasa, pesawat harus berada di jalur not. Auto-note mengambil semua jenis not tanpa memindahkan pesawat.
@@ -66,7 +67,7 @@ Rank rendah tidak menghentikan lagu. Rancangan awal memungkinkan pemain mengikut
 - Layar tidak menampilkan timestamp, waktu kedatangan not, atau hitung mundur untuk menekan not.
 - Sistem tetap menggunakan waktu ketukan dari audio untuk menilai input. Acuan internal ini tidak ditampilkan sebagai petunjuk waktu numerik.
 
-Prototipe memiliki empat jenis not: J, K, panah kiri/A, dan panah kanan/D. Not tahan dan not bersamaan belum termasuk lingkup.
+Versi ini memiliki lima jenis not: J, K, panah kiri/A, panah kanan/D, dan garis Spasi. Lingkaran timing di depan pesawat menunjukkan bidang penekanan. J/K memakai ikon musik di dalam lingkaran hijau/biru. Petunjuk kiri berisi A/D/Spasi dan petunjuk kanan berisi Spasi/J/K. Not tahan dan not bersamaan belum termasuk lingkup.
 
 ## 5 Musik dan perubahan kecepatan
 
@@ -292,10 +293,16 @@ Urutan ini adalah usulan pelaksanaan, bukan jadwal atau estimasi waktu. Pembagia
 | AC20 | Miss lebih dari 25% | D |
 | AC21 | Satu Miss dari 300 not | A, meskipun persentase tampilan dibulatkan |
 | AC22 | Lagu selesai | Jumlah seluruh penilaian sama dengan total not; skor dan rank mengikuti hasil akhir yang sama |
-| AC23 | Awal chart | Seluruh not sebelum detik 20 berada di tengah dan bukan not arah |
+| AC23 | Awal chart | Not J/K sebelum detik 20 berada di tengah dan tidak ada not arah; Spasi berlaku di semua jalur |
 | AC24 | Pemain menekan A/D sesuai not panah | Panah dinilai satu kali dan pesawat berpindah ke jalur tujuan; J/K tidak mengambil panah |
 | AC25 | Setelah pergantian jalur | Not biasa bertahan di jalur tujuan hingga pergantian berikutnya; mayoritas pergantian dipandu panah |
 | AC26 | Auto-note mengambil panah | Hasil Perfect, tetapi jalur pesawat tidak berubah otomatis |
+| AC27 | Not mencapai waktu ketukan | Pusat not berada pada bidang lingkaran timing di depan pesawat |
+| AC28 | Tampilan J/K | Lingkaran lebih besar dengan ikon musik, hijau untuk J dan biru untuk K |
+| AC29 | Petunjuk kontrol | Kiri menampilkan A/D/Spasi, kanan Spasi/J/K; setiap ikon memiliki tombol di bawahnya |
+| AC30 | Spasi ditekan dari kiri, tengah, atau kanan | Satu garis kuning dinilai sekali tanpa memindahkan pesawat |
+| AC31 | J/K ditekan pada garis Spasi | Garis tetap menunggu Spasi dan tidak memberi poin dari tombol yang salah |
+| AC32 | Skill memproses Spasi | Auto-note, Judgment Up, Rhythm Assist dan Encore mengikuti aturan penilaian yang sama seperti not lain |
 
 ## 13 Pengujian keseimbangan skill
 

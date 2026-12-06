@@ -18,6 +18,10 @@ Aria Symphony is a single-player desktop rhythm flight game. Requirements are in
 - `FlightUI.Bind` constructs the extra presentation layer (edge effects, toast, milestones and CanvasGroups) using existing scene references. Keep `Construct` usable before runtime presentation exists.
 - Visual shaders/materials are scene-referenced. `AgentScripts/PolishVisuals.cs` applies lighting, volume and new material slots without rebuilding the entire scene or rewriting PlayerSettings. After recreating a scene with `BuildAria`, run `PolishVisuals.Apply` as a separate command.
 - Detailed evidence for the visual pass is in `Docs/VisualPolish.md`; screenshots staged with `VerifyVisualPolish.Stage` are not human playthrough evidence.
+- The next request explicitly adds Space notes and changes note visuals. On `feature/note-controls`, type 4 is a full-width yellow Space bar, graded once from any lane. It replaces selected regular notes while preserving timestamps, route lanes, total counts, arrows, speed and skill parameters. Normal has 33 Space bars; Hard has 70.
+- `FlightWorld.JudgementZ` is the common plane for note arrival, the aircraft-following timing circle, track judgement line, floor receptors and impact bursts. Notes reach that plane at their original audio times.
+- `NoteGlyph` supplies shared vector silhouettes for world music notes and six HUD control icons. Custom uGUI graphics need an explicit CanvasRenderer at construction. Both Space icons pulse for the same key and do not duplicate scoring.
+- Current control validation and delivery notes are in `Docs/NoteControls.md`.
 
 Art direction: a luminous orbital runway with a white/cyan aircraft and cyan/violet space lighting. Palette is defined in `AriaPalette.cs`; readable musical cues take priority over background effects.
 

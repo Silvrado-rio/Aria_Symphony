@@ -7,6 +7,7 @@ namespace AriaSymphony
 {
     public sealed class FlightWorld : MonoBehaviour
     {
+        public const float JudgementZ = 2.6f;
         [SerializeField] Camera flightCamera;
         [SerializeField] Material[] materials;
         [SerializeField] TMP_FontAsset font;
@@ -34,6 +35,9 @@ namespace AriaSymphony
         float lastPlaneX;
         float flightClock;
         float hitGlow;
+        Transform timingTarget;
+        Mesh[] musicGlyphs;
+        MaterialPropertyBlock glyphProperties;
         public float LanePosition => aircraftX / 3.2f + 1;
         public float VisualSpeed => visualSpeed;
         public Camera FlightCamera => flightCamera;
@@ -47,6 +51,10 @@ namespace AriaSymphony
             public LineRenderer arrow;
             public LineRenderer halo;
             public LineRenderer stem;
+            public LineRenderer barGlow;
+            public MeshFilter glyph;
+            public MeshRenderer glyphRenderer;
+            public int kind = -1;
         }
         static readonly Vector3[] LeftArrow = { new Vector3(.08f,.32f,0), new Vector3(-.30f,0,0), new Vector3(.08f,-.32f,0), new Vector3(-.30f,0,0), new Vector3(.48f,0,0) };
         static readonly Vector3[] RightArrow = { new Vector3(-.08f,.32f,0), new Vector3(.30f,0,0), new Vector3(-.08f,-.32f,0), new Vector3(.30f,0,0), new Vector3(-.48f,0,0) };
@@ -56,9 +64,20 @@ namespace AriaSymphony
             if (materials == null || materials.Length < 11 || flightCamera == null || font == null)
                 throw new InvalidOperationException("FlightWorld belum dikonfigurasi oleh scene builder.");
             runwayProperties = new MaterialPropertyBlock();
+            glyphProperties = new MaterialPropertyBlock();
             BuildRunway();
             BuildAircraft();
             BuildSpace();
+            BuildTimingTarget();
+            musicGlyphs = new Mesh[2];
+            for (int i = 0; i < musicGlyphs.Length; i++)
+            {
+                var shape = NoteGlyph.Shapes[i];
+                musicGlyphs[i] = MeshFrom(shape.Vertices, shape.Triangles);
+                var colors = new Color[shape.Vertices.Length];
+                for (int v = 0; v < colors.Length; v++) colors[v] = Color.white;
+                musicGlyphs[i].colors = colors;
+            }
             noteViews = new NoteView[40];
             for (int i = 0; i < noteViews.Length; i++) noteViews[i] = BuildNote(i);
             effects = new FlightEffects(transform, aircraft, flightCamera, materials[4], materials[9]);
@@ -75,7 +94,11 @@ namespace AriaSymphony
             foreach (var view in noteViews) view.root.SetActive(false);
         }
 
-        public void SetSkillVisuals(RhythmSession session, double time) => effects.SetSkill(session, time);
+        public void SetSkillVisuals(RhythmSession session, double time)
+        {
+            timingTarget.gameObject.SetActive(session != null);
+            effects.SetSkill(session, time);
+        }
 
         public void ClearFeedback() { effects.Reset(); hitGlow = 0; }
 
@@ -110,6 +133,9 @@ namespace AriaSymphony
             flightCamera.transform.localPosition = Vector3.Lerp(new Vector3(aircraftX * .10f, 6.9f, -13.2f), new Vector3(aircraftX * .06f, 7.8f, -16.5f), boostBlend);
             flightCamera.transform.rotation = Quaternion.LookRotation(new Vector3(0, .4f, 28) - flightCamera.transform.position);
             flightCamera.fieldOfView = Mathf.Lerp(56, 62, boostBlend);
+            timingTarget.localPosition = new Vector3(aircraftX + Center(JudgementZ), .70f, JudgementZ);
+            timingTarget.rotation = flightCamera.transform.rotation;
+            timingTarget.localScale = Vector3.one * (1 + musicPulse * .012f + hitGlow * .045f);
 
             for (int i = 0; i <= 90; i++)
             {
@@ -160,29 +186,53 @@ namespace AriaSymphony
                 var note = chart.notes[i];
                 double distanceInTime = note.time - songTime;
                 if (results[i] != Judgement.Pending || distanceInTime < -.30 || distanceInTime > 4.5) continue;
-                float z = (float)distanceInTime * visualSpeed;
+                float z = JudgementZ + (float)distanceInTime * visualSpeed;
                 var view = noteViews[shown++];
                 view.root.SetActive(true);
                 view.root.transform.localPosition = new Vector3(Center(z) + (note.DisplayLane - 1) * 3.2f, .70f, z);
-                view.root.transform.rotation = flightCamera.transform.rotation;
-                Color color = note.IsDirection ? AriaPalette.Gold : note.type == 0 ? AriaPalette.Mint : AriaPalette.Cyan;
-                view.rim.startColor = view.rim.endColor = color * 1.5f;
+                view.root.transform.rotation = note.IsSpace ? Quaternion.identity : flightCamera.transform.rotation;
+                Color color = NoteGlyph.Tint(note.type);
+                view.rim.startColor = view.rim.endColor = color;
                 view.inner.startColor = view.inner.endColor = AriaPalette.Alpha(color, .55f);
                 float near = 1 - Mathf.Clamp01((float)distanceInTime / 1.3f);
                 view.halo.startColor = view.halo.endColor = AriaPalette.Alpha(color, .10f + near * .16f);
                 view.halo.transform.localScale = Vector3.one * (1.25f - near * .18f);
                 view.stem.startColor = AriaPalette.Alpha(color, .45f);
                 view.stem.endColor = AriaPalette.Alpha(color, 0);
-                view.label.text = note.IsDirection ? "" : note.type == 0 ? "J" : "K";
+                view.label.text = note.IsSpace ? "SPASI" : "";
                 view.label.color = color;
-                view.arrow.gameObject.SetActive(note.IsDirection);
-                view.inner.gameObject.SetActive(!note.IsDirection);
-                if (note.IsDirection)
+                view.label.gameObject.SetActive(note.IsSpace);
+                view.label.transform.rotation = flightCamera.transform.rotation;
+                view.arrow.gameObject.SetActive(note.IsDirection || note.IsSpace);
+                view.rim.gameObject.SetActive(!note.IsSpace);
+                view.halo.gameObject.SetActive(!note.IsSpace);
+                view.stem.gameObject.SetActive(!note.IsSpace);
+                view.inner.gameObject.SetActive(!note.IsDirection && !note.IsSpace);
+                view.glyph.gameObject.SetActive(note.type < 2);
+                view.barGlow.gameObject.SetActive(note.IsSpace);
+                if (note.type < 2 && view.kind != note.type)
                 {
-                    view.arrow.SetPositions(note.Direction < 0 ? LeftArrow : RightArrow);
-                    view.arrow.startColor = view.arrow.endColor = AriaPalette.Gold;
+                    view.glyph.sharedMesh = musicGlyphs[note.type];
+                    glyphProperties.SetColor("_BaseColor", color);
+                    view.glyphRenderer.SetPropertyBlock(glyphProperties);
                 }
-                view.root.transform.localScale = Vector3.one * (note.IsDirection ? 1.10f : .80f);
+                view.kind = note.type;
+                if (note.IsSpace)
+                {
+                    view.arrow.positionCount = 2;
+                    view.arrow.widthMultiplier = .14f;
+                    view.arrow.SetPosition(0, new Vector3(-5, 0, 0));
+                    view.arrow.SetPosition(1, new Vector3(5, 0, 0));
+                    view.barGlow.startColor = view.barGlow.endColor = AriaPalette.Alpha(color, .22f);
+                }
+                else if (note.IsDirection)
+                {
+                    view.arrow.positionCount = 5;
+                    view.arrow.widthMultiplier = .095f;
+                    view.arrow.SetPositions(note.Direction < 0 ? LeftArrow : RightArrow);
+                }
+                view.arrow.startColor = view.arrow.endColor = color;
+                view.root.transform.localScale = Vector3.one * (note.IsSpace ? 1 : note.IsDirection ? 1.10f : 1.05f);
             }
             for (int i = shown; i < noteViews.Length; i++) noteViews[i].root.SetActive(false);
         }
@@ -193,6 +243,27 @@ namespace AriaSymphony
         {
             effects.Impact(lane, judgement, rescued);
             if (judgement != Judgement.Miss) hitGlow = 1;
+        }
+
+        void BuildTimingTarget()
+        {
+            timingTarget = new GameObject("TimingTarget").transform;
+            timingTarget.SetParent(transform, false);
+            var outer = Ring("TimingCircle", timingTarget, .92f, materials[4], .045f);
+            outer.startColor = outer.endColor = AriaPalette.Alpha(AriaPalette.Ink, .94f);
+            var inner = Ring("TimingCircleDetail", timingTarget, .84f, materials[4], .012f);
+            inner.startColor = inner.endColor = AriaPalette.Alpha(AriaPalette.Ink, .28f);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * Mathf.PI * .5f;
+                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0);
+                var tick = Line("TimingTick" + i, timingTarget, materials[4], .035f);
+                tick.positionCount = 2;
+                tick.SetPosition(0, direction * .98f);
+                tick.SetPosition(1, direction * 1.10f);
+                tick.startColor = tick.endColor = AriaPalette.NoteYellow;
+            }
+            timingTarget.gameObject.SetActive(false);
         }
 
         void BuildRunway()
@@ -222,7 +293,7 @@ namespace AriaSymphony
             }
             judgementLine = Line("JudgementLine", transform, materials[4], .07f);
             judgementLine.positionCount = 2;
-            judgementLine.SetPositions(new[] { new Vector3(-5.1f, .08f, 0), new Vector3(5.1f, .08f, 0) });
+            judgementLine.SetPositions(new[] { new Vector3(-5.1f, .08f, JudgementZ), new Vector3(5.1f, .08f, JudgementZ) });
             for (int i = 0; i < 7; i++)
             {
                 var archRoot = new GameObject("OrbitalGate" + i).transform;
@@ -415,16 +486,24 @@ namespace AriaSymphony
             var arrow = Line("DirectionArrow",root.transform,materials[4],.095f);
             arrow.positionCount=5;
             arrow.gameObject.SetActive(false);
+            var barGlow = Line("SpaceBarGlow", root.transform, materials[4], .34f);
+            barGlow.positionCount = 2;
+            barGlow.SetPositions(new[] { new Vector3(-5, 0, 0), new Vector3(5, 0, 0) });
+            barGlow.gameObject.SetActive(false);
+            var glyph = MeshObject("MusicGlyph", musicGlyphs[0], materials[4], root.transform);
+            glyph.transform.localScale = Vector3.one * 1.02f;
             var labelObject = new GameObject("InputLabel");
             labelObject.transform.SetParent(root.transform, false);
             var label = labelObject.AddComponent<TextMeshPro>();
             label.font = font;
-            label.fontSize = 5;
+            label.fontSize = 2.2f;
             label.alignment = TextAlignmentOptions.Center;
-            label.rectTransform.sizeDelta = new Vector2(1.2f,1.2f);
-            label.text = "J";
+            label.rectTransform.sizeDelta = new Vector2(3.2f,.7f);
+            label.transform.localPosition = new Vector3(0,.28f,0);
+            label.text = "";
             root.SetActive(false);
-            return new NoteView { root = root, rim = outer, inner = inner, label = label, arrow=arrow, halo=halo, stem=stem };
+            return new NoteView { root = root, rim = outer, inner = inner, label = label, arrow=arrow, halo=halo, stem=stem,
+                barGlow=barGlow, glyph=glyph.GetComponent<MeshFilter>(), glyphRenderer=glyph.GetComponent<MeshRenderer>() };
         }
 
         Mesh MeshFrom(Vector3[] vertices, int[] triangles)

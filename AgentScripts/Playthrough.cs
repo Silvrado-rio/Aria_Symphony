@@ -62,7 +62,7 @@ public static class Playthrough
             ScreenCapture.CaptureScreenshot("Temp/UIReview/arrow-gameplay.png");
             capturedArrow=true;
         }
-        if(!note.IsDirection && note.time-time<.32)
+        if(!note.IsDirection && !note.IsSpace && note.time-time<.32)
         {
             for(int step=0;step<2 && game.Lane!=note.lane;step++) game.Move(note.lane>game.Lane?1:-1);
         }
