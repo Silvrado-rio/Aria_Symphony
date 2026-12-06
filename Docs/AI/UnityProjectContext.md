@@ -36,3 +36,13 @@ Initial inspection: 30 November 2026, base commit `c3fb4fd`.
 - Gameplay uses upright pick notes over the flat aircraft-following cue. A/J/Space and D/K/Space are vertically arranged at the sides. Hold ribbons use pooled geometry and a tail bar.
 - Local best score, weighted score accuracy and best rank are independently saved per chart version/difficulty. Verification drivers must restore prior PlayerPrefs so automated EX results never become user records.
 - Run `VerifyMenuHolds.Rules` and `.Runtime`, plus existing rhythm/control/effect checks. Visual Stage captures are not human performance evidence. Build stays in Builds/AriaSymphony.
+
+
+## Three-song library and yellow rewards (7 December 2026)
+
+- `FlightSong` is immutable runtime content data. `FlightGame` owns a fixed three-entry array, SelectedSong and CurrentSong; song selection is Menu-only. Scene first-song serialized fields remain intact, while the additions use Resources under Audio/Art/Charts. `CurrentChart`, scheduled music, title/cover/duration and record identity all derive from CurrentSong.
+- Songs: WithGlory (existing), DancingThroughFantasies (supplied AAC decoded to stereo WAV), TillDawn (supplied MP3). Original chart JSON is unchanged. New chart totals are 133/368 and 142/365 with 5/29 and 9/20 holds. All use the established four skills, scoring and pause rules.
+- `FlightMenus` builds three dashboard discs and detail arrows. Dynamic detail/pause art uses aspect-preserving UV crop. `FlightUI` HUD/results use the session chart title. First-song record keys are preserved verbatim; new keys add song ID.
+- All successful grades now share thin short yellow sparks; Miss stays rose. Particle pool and manual clock remain bounded. `FlightEffects` overrides spark renderer brightness through MaterialPropertyBlock, so no material instance or exhaust-color change is needed.
+- `build_song_charts.py` estimates beat/onset anchors and calls the phrase arranger. It never touches the original two charts. `arrange_phrases.py` must protect free route changes during Space conversion. `verify_charts.py` recursively checks all six charts and uses each chart's own half-beat duration.
+- `VerifySongLibrary.Run` covers all songs/difficulties/skills, decoded samples, selection metadata, distinct record keys and the hit-to-reward integration. `.Audio` checks live playback/pause/resume; `.Stage` is visual-only. See Docs/SongLibrary.md and Validation-SongLibrary.json for exact limits.

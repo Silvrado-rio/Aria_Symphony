@@ -177,7 +177,7 @@ namespace AriaSymphony
             }
             comboPop = Mathf.Max(0, comboPop - delta * 5);
             combo.rectTransform.localScale = Vector3.one * (1 + Mathf.Sin(comboPop * Mathf.PI) * .10f);
-            songLabel.text = "WITH GLORY I SHALL FALL  /  " + session.Chart.difficulty.ToUpperInvariant();
+            songLabel.text = session.Chart.title.ToUpperInvariant() + "  /  " + session.Chart.difficulty.ToUpperInvariant();
             speed.text = (session.SpeedAt(time) / session.Chart.startSpeed).ToString("0.00") + "x";
             progressFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)time / duration), 1);
             judgementLife = Mathf.Max(0, judgementLife - delta);
@@ -248,7 +248,7 @@ namespace AriaSymphony
             rank.text = session.Rank;
             rank.color = session.Rank == "EX" || session.Rank == "SSS" ? AriaPalette.Gold : AriaPalette.Cyan;
             resultScore.text = session.Score.ToString("N0");
-            resultSubtitle.text = "WITH GLORY I SHALL FALL\n" + session.Chart.difficulty.ToUpperInvariant() + "  /  " + PilotNames[(int)session.Skill] + "  /  " + SkillNames[(int)session.Skill];
+            resultSubtitle.text = session.Chart.title.ToUpperInvariant() + "\n" + session.Chart.difficulty.ToUpperInvariant() + "  /  " + PilotNames[(int)session.Skill] + "  /  " + SkillNames[(int)session.Skill];
             int[] counts = { session.Perfects, session.Goods, session.Hits, session.Misses };
             for (int i = 0; i < counts.Length; i++) resultCounts[i].text = counts[i].ToString();
             resultMiss.text = session.MissPercent.ToString("0.00") + "% MISS";

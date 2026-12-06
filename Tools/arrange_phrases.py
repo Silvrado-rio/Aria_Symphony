@@ -36,10 +36,13 @@ def arrange_phrases(chart):
     selected=sorted(selected+accents,key=lambda n:n['time'])
     # Reintroduce sparse Space cues if the source's periodic Space selection fell in a rest.
     regular=0
+    route_lane=1
     for n in selected:
+        route_change=n['lane']!=route_lane
+        route_lane=n['lane']
         if n['type'] in (0,1):
             regular+=1
-            if regular%13==0:n['type']=4
+            if regular%13==0 and not route_change:n['type']=4
     last_end=-10
     space=0
     for n in selected:

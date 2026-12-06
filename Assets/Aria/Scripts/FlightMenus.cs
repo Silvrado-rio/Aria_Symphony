@@ -13,6 +13,9 @@ namespace AriaSymphony
         RawImage selectedPortrait, pausedPortrait;
         readonly List<RectTransform> spinningRecords = new List<RectTransform>();
         Texture2D songCover;
+        OrbitalGraphic detailRecordCover;
+        RawImage detailSongCover, pausedSongCover;
+        TextMeshProUGUI detailSongTitle, detailSongArtist, detailLargeTitle, pausedSongTitle, pausedSongArtist;
         public string MenuPage { get; private set; } = "Dashboard";
         static readonly Color Orchid = new Color(.88f,.35f,1);
         static readonly Color Night = new Color(.035f,.027f,.09f,.92f);
@@ -59,26 +62,34 @@ namespace AriaSymphony
             Button(dashboardPage.transform,"PENGATURAN",1140,34,240,48,Night,AriaPalette.Ink,17).onClick.AddListener(()=>settingsPage.SetActive(true));
             Button(dashboardPage.transform,"i",1396,34,64,48,Night).onClick.AddListener(()=>informationPage.SetActive(true));
             Button(dashboardPage.transform,"KELUAR",1476,34,90,48,Night,AriaPalette.Ink,14).onClick.AddListener(Application.Quit);
-            Text(dashboardPage.transform,"01",396,256,150,112,76,Orchid,FontStyles.Bold);
-            Text(dashboardPage.transform,"ORBITAL\nCOLLECTION",404,367,180,80,18,new Color(.72f,.68f,.86f));
-            var songButton=Button(dashboardPage.transform,"",580,233,440,440,Color.clear);
-            songButton.gameObject.name="SelectSong";
-            Record(songButton.transform,songCover,0,0,440);
-            songButton.onClick.AddListener(()=>ShowMenuPage("Song"));
-            Text(dashboardPage.transform,"WITH GLORY I SHALL FALL",400,694,800,56,34,AriaPalette.Ink,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
-            Text(dashboardPage.transform,"WUTHERING WAVES  /  03:53",500,754,600,25,15,new Color(.80f,.74f,.90f)).alignment=TextAlignmentOptions.Center;
-            Button(dashboardPage.transform,"PILIH LAGU    >",650,808,300,52,Orchid,AriaPalette.Space,18).onClick.AddListener(()=>ShowMenuPage("Song"));
-            Text(dashboardPage.transform,"SATU LAGU  /  DUA TINGKAT KESULITAN",50,837,550,25,13,new Color(.72f,.68f,.86f));
+            for(int i=0;i<owner.SongCount;i++)
+            {
+                int index=i;
+                var entry=owner.SongAt(i);
+                float x=50+i*520;
+                Text(dashboardPage.transform,(i+1).ToString("00"),x+25,234,100,66,46,Orchid,FontStyles.Bold);
+                var songButton=Button(dashboardPage.transform,"",x+40,306,380,380,Color.clear);
+                songButton.gameObject.name=i==0?"SelectSong":"SelectSong"+i;
+                Record(songButton.transform,entry.Cover,0,0,380);
+                songButton.onClick.AddListener(()=>{owner.SelectSong(index);ShowMenuPage("Song");});
+                Text(dashboardPage.transform,entry.Title.ToUpperInvariant(),x,708,460,78,27,AriaPalette.Ink,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
+                Text(dashboardPage.transform,entry.Artist.ToUpperInvariant()+"  /  "+DurationLabel(entry.Audio.length),x,792,460,26,15,new Color(.80f,.74f,.90f)).alignment=TextAlignmentOptions.Center;
+            }
+            Text(dashboardPage.transform,owner.SongCount+" LAGU  /  DUA TINGKAT KESULITAN",50,852,650,25,13,new Color(.72f,.68f,.86f));
 
             MenuHeader(songPage.transform,"","SOAR TO THE BEAT  /  DETAIL LAGU");
             Button(songPage.transform,"<  KOLEKSI",48,140,190,45,Night).onClick.AddListener(()=>ShowMenuPage("Dashboard"));
-            Record(songPage.transform,songCover,225,267,480);
-            Text(songPage.transform,"WITH GLORY\nI SHALL FALL",150,758,630,92,32,AriaPalette.Ink,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
+            var detailRecord=Record(songPage.transform,songCover,225,267,480);
+            detailRecordCover=detailRecord.Find("RecordCover").GetComponent<OrbitalGraphic>();
+            Button(songPage.transform,"<",120,468,70,66,Night,AriaPalette.Ink,29).onClick.AddListener(()=>owner.SelectSong((owner.SelectedSong+owner.SongCount-1)%owner.SongCount));
+            Button(songPage.transform,">",750,468,70,66,Night,AriaPalette.Ink,29).onClick.AddListener(()=>owner.SelectSong((owner.SelectedSong+1)%owner.SongCount));
+            detailLargeTitle=Text(songPage.transform,"",150,758,560,92,30,AriaPalette.Ink,FontStyles.Bold);
+            detailLargeTitle.alignment=TextAlignmentOptions.Center;
             var details=Panel(songPage.transform,"SongDetailPanel",970,126,582,720,Night);
-            Picture(details.transform,songCover,22,22,538,230);
+            detailSongCover=Picture(details.transform,songCover,22,22,538,230);
             var shade=Panel(details.transform,"CoverShade",22,168,538,84,new Color(.025f,.02f,.065f,.80f));
-            Text(shade.transform,"With Glory I Shall Fall",16,10,506,35,25,AriaPalette.Ink,FontStyles.Bold);
-            Text(shade.transform,"Wuthering Waves  /  03:53",18,49,500,25,14,AriaPalette.Muted);
+            detailSongTitle=Text(shade.transform,"",16,10,506,35,25,AriaPalette.Ink,FontStyles.Bold);
+            detailSongArtist=Text(shade.transform,"",18,49,500,25,14,AriaPalette.Muted);
             difficulties=new[]{Button(details.transform,"NORMAL",24,274,258,50,Orchid),Button(details.transform,"HARD",298,274,258,50,AriaPalette.Raised)};
             detailDifficulty=Text(details.transform,"",26,346,526,26,16,Orchid,FontStyles.Bold);
             detailCount=Text(details.transform,"",26,382,526,44,15,AriaPalette.Muted);
@@ -133,12 +144,12 @@ namespace AriaSymphony
             Text(pause.transform,"STAGE OVERVIEW",390,109,820,70,42,AriaPalette.Ink,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
             Panel(pause.transform,"HeaderLine",208,188,1184,2,Orchid);
             var stage=Panel(pause.transform,"StageDetails",208,246,562,304,Night);
-            Picture(stage.transform,songCover,0,48,562,256);
+            pausedSongCover=Picture(stage.transform,songCover,0,48,562,256);
             Panel(stage.transform,"StageShade",0,48,562,256,new Color(.02f,.015f,.05f,.40f));
             Panel(stage.transform,"TitleBand",0,0,562,48,new Color(.30f,.22f,.49f));
             Text(stage.transform,"DETAIL LAGU",18,8,520,35,25,AriaPalette.Ink,FontStyles.Bold);
-            Text(stage.transform,"With Glory I Shall Fall",18,68,530,45,28,AriaPalette.Ink,FontStyles.Bold);
-            Text(stage.transform,"Wuthering Waves",20,117,520,30,18,AriaPalette.Ink);
+            pausedSongTitle=Text(stage.transform,"",18,68,530,45,28,AriaPalette.Ink,FontStyles.Bold);
+            pausedSongArtist=Text(stage.transform,"",20,117,520,30,18,AriaPalette.Ink);
             pausedDifficulty=Text(stage.transform,"",20,250,230,30,22,AriaPalette.Ink,FontStyles.Bold);
             pausedClock=Text(stage.transform,"",250,250,290,30,23,AriaPalette.Ink,FontStyles.Bold);pausedClock.alignment=TextAlignmentOptions.Right;
             var partner=Panel(pause.transform,"PartnerDetails",834,246,562,304,Night);
@@ -164,6 +175,12 @@ namespace AriaSymphony
         {
             if(owner==null || detailCount==null)return;
             var chart=owner.CurrentChart;
+            var entry=owner.CurrentSong;
+            detailRecordCover.SetArtwork(entry.Cover);
+            SetCover(detailSongCover,entry.Cover);
+            detailSongTitle.text=entry.Title;
+            detailLargeTitle.text=entry.Title.ToUpperInvariant();
+            detailSongArtist.text=entry.Artist+"  /  "+DurationLabel(entry.Audio.length);
             int holds=0;foreach(var note in chart.notes)if(note.IsHold)holds++;
             detailDifficulty.text=chart.difficulty.ToUpperInvariant()+"  /  "+(owner.SelectedDifficulty==0?"ALIRAN SANTAI":"AKSEN LEBIH RAPAT");
             detailCount.text=chart.notes.Length+" NOT  /  "+holds+" TAHAN\n"+(owner.SelectedDifficulty==0?"Frasa pendek, jeda lebih panjang.":"Jeda lebih singkat dengan pasangan not setengah ketukan.");
@@ -180,8 +197,23 @@ namespace AriaSymphony
             int now=Mathf.Max(0,(int)owner.SongTime), total=(int)owner.CurrentChart.duration;
             pausedClock.text=string.Format("{0:00}:{1:00} / {2:00}:{3:00}",now/60,now%60,total/60,total%60);
             pausedDifficulty.text=owner.CurrentChart.difficulty.ToUpperInvariant();
+            SetCover(pausedSongCover,owner.CurrentSong.Cover);
+            pausedSongTitle.text=owner.CurrentSong.Title;
+            pausedSongArtist.text=owner.CurrentSong.Artist;
             pausedPortrait.texture=portraits[owner.SelectedCharacter];pausedPilot.text=PilotNames[owner.SelectedCharacter];
             pausedSkill.text=SkillNames[owner.SelectedCharacter]+"\n\n"+Descriptions[owner.SelectedCharacter];
+        }
+        static void SetCover(RawImage image,Texture2D texture)
+        {
+            image.texture=texture;
+            float source=(float)texture.width/texture.height;
+            float frame=image.rectTransform.rect.width/image.rectTransform.rect.height;
+            image.uvRect=source>frame ? new Rect((1-frame/source)*.5f,0,frame/source,1) : new Rect(0,(1-source/frame)*.5f,1,source/frame);
+        }
+        static string DurationLabel(float duration)
+        {
+            int seconds=Mathf.FloorToInt(duration);
+            return string.Format("{0:00}:{1:00}",seconds/60,seconds%60);
         }
         public void UpdateHold(RhythmSession session,double time)
         {

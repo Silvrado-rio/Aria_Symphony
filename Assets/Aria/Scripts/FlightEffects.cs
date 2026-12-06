@@ -30,6 +30,11 @@ namespace AriaSymphony
             this.aircraft = aircraft;
             this.signal = signal;
             sparks = Particles("HitSparks", particle, 384);
+            var sparkSettings = sparks.main;
+            sparkSettings.startSize3D = true;
+            var rewardTint = new MaterialPropertyBlock();
+            rewardTint.SetColor("_BaseColor", new Color(2, 2, 2, 1));
+            sparks.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(rewardTint);
             exhaust = Particles("IonExhaust", particle, 256);
             for (int i = 0; i < 3; i++)
             {
@@ -95,15 +100,14 @@ namespace AriaSymphony
 
         public void ImpactAt(float x, Judgement judgement, bool rescued)
         {
-            Color color = rescued ? AriaPalette.Violet : judgement == Judgement.Miss ? AriaPalette.Rose :
-                judgement == Judgement.Perfect ? AriaPalette.Gold : judgement == Judgement.Good ? AriaPalette.Cyan : AriaPalette.Mint;
             bool missed = judgement == Judgement.Miss;
-            var position = new Vector3(x, FlightWorld.TimingHeight, FlightWorld.JudgementZ);
-            Emit(position, color, missed ? 9 : rescued ? 28 : 18, missed ? 1.8f : 3.4f);
+            Color color = missed ? AriaPalette.Rose : AriaPalette.NoteYellow;
+            var position = new Vector3(x, FlightWorld.TimingHeight + (missed ? 0 : .70f), FlightWorld.JudgementZ);
+            Emit(position, color, missed ? 9 : 12, missed ? 1.8f : 4.6f, !missed);
             if (rescued) rescueLife = 1;
         }
 
-        void Emit(Vector3 position, Color color, int count, float speed)
+        void Emit(Vector3 position, Color color, int count, float speed, bool thin = false)
         {
             for (int i = 0; i < count; i++)
             {
@@ -113,8 +117,9 @@ namespace AriaSymphony
                 var emit = new ParticleSystem.EmitParams
                 {
                     position = position, velocity = velocity, startColor = color,
-                    startLifetime = .3f + (float)random.NextDouble() * .4f,
-                    startSize = .10f + (float)random.NextDouble() * .14f
+                    startLifetime = thin ? .22f + (float)random.NextDouble() * .16f : .3f + (float)random.NextDouble() * .4f,
+                    startSize3D = thin ? new Vector3(.06f, .38f, .06f) : Vector3.one * (.10f + (float)random.NextDouble() * .14f),
+                    rotation3D = new Vector3(0, 0, angle * Mathf.Rad2Deg)
                 };
                 sparks.Emit(emit, 1);
             }

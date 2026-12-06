@@ -1,0 +1,141 @@
+{
+  "baseCommit": "b48d33d",
+  "unity": "6000.6.11f1",
+  "songs": [
+    {
+      "id": "WithGlory",
+      "title": "With Glory I Shall Fall",
+      "durationSeconds": 233.017007,
+      "estimatedBpm": 106.666667,
+      "charts": [
+        {
+          "difficulty": "Normal",
+          "notes": 120,
+          "holds": 9
+        },
+        {
+          "difficulty": "Hard",
+          "notes": 305,
+          "holds": 22
+        }
+      ]
+    },
+    {
+      "id": "DancingThroughFantasies",
+      "title": "Dancing Through Fantasies",
+      "durationSeconds": 200.202449,
+      "estimatedBpm": 146.02,
+      "charts": [
+        {
+          "difficulty": "Normal",
+          "notes": 133,
+          "holds": 5
+        },
+        {
+          "difficulty": "Hard",
+          "notes": 368,
+          "holds": 29
+        }
+      ]
+    },
+    {
+      "id": "TillDawn",
+      "title": "Till Dawn",
+      "durationSeconds": 201.574966,
+      "estimatedBpm": 147.99,
+      "charts": [
+        {
+          "difficulty": "Normal",
+          "notes": 142,
+          "holds": 9
+        },
+        {
+          "difficulty": "Hard",
+          "notes": 365,
+          "holds": 20
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "VerifyFollowingTarget-Run": "32 following-target checks passed: attached flat circle, camera framing in all lanes/boost states, five note types and no static markers.",
+    "VerifyMenuHolds-Rules": "17 hold rule checks passed.",
+    "VerifyNoteControls-Run": "19 note-control checks passed: Space in all lanes, wrong keys, duplicate taps, no steering, Auto-note, Encore, legends and target plane.",
+    "VerifyRhythmRules-Run": "42 deterministic gameplay checks passed",
+    "VerifySongLibrary-Audio": "Both new AudioSources played at pitch 1, paused and resumed through live player frames.",
+    "VerifySongLibrary-Run": "117 song-library/reward checks passed; all six charts with four skills resolved all Perfect through ordinary input methods.",
+    "VerifyVisualPolish-CheckEffects": "9 effect checks passed: fixed object/system count, score isolation, bounded sparks, expiry, no extra hit rings, clean restart and aura reset.",
+    "VerifyVisualPolish-CheckPause": "Pause/resume passed: song clock, aircraft and particles freeze and resume together."
+  },
+  "console": {
+    "sampledUtc": "2026-12-06T22:46:28.2731463Z",
+    "ageMs": 19,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 2,
+    "consoleLogs": 0,
+    "seeded": true
+  },
+  "validationScope": "Synthetic ordinary-input drivers cover every note/tail in all six charts with all four skills; short live playback/pause/resume checks cover both new audio clips. No new uninterrupted full-song or native physical-keyboard playthrough was performed.",
+  "musicalLimit": "New charts use estimated pulse/onsets and phrase rests; they are not manually verified musical transcriptions.",
+  "originalChartsUnchanged": true,
+  "runtimeDependenciesAdded": false,
+  "builds": {
+    "windows": {
+      "buildId": "build_893f3312726f",
+      "result": "Succeeded",
+      "platform": "StandaloneWindows64",
+      "totalErrors": 0,
+      "totalWarnings": 510,
+      "buildTimeMs": 469283,
+      "totalSizeBytes": 154841939
+    },
+    "linux": {
+      "buildId": "build_efc46cf40155",
+      "result": "Succeeded",
+      "platform": "StandaloneLinux64",
+      "totalErrors": 0,
+      "totalWarnings": 979,
+      "buildTimeMs": 63913,
+      "totalSizeBytes": 160494098
+    }
+  },
+  "packages": {
+    "windows": {
+      "path": "Builds/AriaSymphony-Windows-Release-2026-12-07.zip",
+      "entries": 200,
+      "sizeBytes": 69088078,
+      "zipIntegrity": "passed",
+      "fileSizesMatchBuild": true,
+      "debugBackupExcluded": true,
+      "linuxExecutableBit": false
+    },
+    "linux": {
+      "path": "Builds/AriaSymphony-Linux-Release-2026-12-07.zip",
+      "entries": 193,
+      "sizeBytes": 64789537,
+      "zipIntegrity": "passed",
+      "fileSizesMatchBuild": true,
+      "debugBackupExcluded": true,
+      "linuxExecutableBit": true
+    }
+  },
+  "nativeSmoke": {
+    "windows": {
+      "alive": true,
+      "responding": true,
+      "exceptions": 0,
+      "scope": "Graphics-enabled hidden Windows startup, no physical-keyboard playthrough"
+    },
+    "linux": {
+      "renderer": "WSL Ubuntu 26.04, llvmpipe OpenGL 4.5",
+      "scope": "Bounded graphics-enabled batch startup only; no native desktop musical/input/performance proof.",
+      "detectedGameplayExceptions": 0,
+      "processTermination": "Explicit 15-second timeout"
+    }
+  },
+  "warnings": "Installed AI Inference/Sentis compute shader warnings remain; packages were not changed and warnings were not suppressed.",
+  "delivery": "Latest local Windows and Linux packages are dated 2026-12-07. Previously uploaded 2026-12-06 GitHub assets were not replaced in this feature task.",
+  "statePreservation": "Original empty preloadedAssets change retained and excluded from commit. Linux build target restored, agent-owned Editor closed, generated UnityConnectSettings toggle reverted."
+}
