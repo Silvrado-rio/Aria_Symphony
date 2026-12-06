@@ -93,9 +93,11 @@ public static class BuildAria
             Material("VioletSignal","Aria/Signal",AriaPalette.Alpha(AriaPalette.Violet*1.25f,1),true),
             Material("WhiteSignal","Aria/Signal",AriaPalette.Ink,true),
             Material("Starlight","Universal Render Pipeline/Unlit",AriaPalette.Ink*1.1f),
-            Material("VioletPlanet","Universal Render Pipeline/Lit",AriaPalette.Violet*.40f),
+            Material("VioletPlanet","Aria/Planet",AriaPalette.Violet*.48f),
             Material("CeramicHull","Universal Render Pipeline/Lit",AriaPalette.Ink),
-            Material("Canopy","Universal Render Pipeline/Lit",AriaPalette.Cyan)
+            Material("Canopy","Universal Render Pipeline/Lit",AriaPalette.Cyan*.4f),
+            Material("IonParticles","Aria/Particle",Color.white),
+            Material("PlanetAtmosphere","Aria/Atmosphere",AriaPalette.Alpha(AriaPalette.Cyan,.85f))
         };
         var world=new GameObject("OrbitalFlightWorld").AddComponent<FlightWorld>();
         Set(world,"flightCamera",camera); Set(world,"font",font);
@@ -119,7 +121,7 @@ public static class BuildAria
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
         PlayerSettings.resizableWindow=true;
         AssetDatabase.SaveAssets();
-        return "Created "+scenePath+" with four pilots, two charts, music, and saved uGUI.";
+        return "Created "+scenePath+" with four pilots, two charts, music, saved uGUI and visual effects.";
     }
 
     static T Load<T>(string path) where T:UnityEngine.Object

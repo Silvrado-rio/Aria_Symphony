@@ -65,6 +65,7 @@ namespace AriaSymphony
             float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
             if (State != FlightState.Playing)
             {
+                world.SetSkillVisuals(null, 0);
                 world.Render(delta, 10, 1, false, 0);
                 return;
             }
@@ -85,6 +86,7 @@ namespace AriaSymphony
                 else if (time > notes[i].time + Session.HitWindow) Resolve(i, Judgement.Miss, time);
             }
             float pulse = Mathf.Pow(Mathf.Max(0, Mathf.Cos((float)(time - CurrentChart.offset) * CurrentChart.bpm / 60 * Mathf.PI * 2)), 12);
+            world.SetSkillVisuals(Session, time);
             world.Render(delta, Session.SpeedAt(time), lane, Session.AutoActive(time), pulse);
             world.ShowNotes(CurrentChart, Session.Results, time);
             ui.UpdateHud(Session, time, song.length, delta);
@@ -175,8 +177,9 @@ namespace AriaSymphony
         {
             if (!Session.Resolve(index,raw,time)) return;
             var result=Session.Results[index];
-            ui.Feedback(result);
-            world.Impact(CurrentChart.notes[index].DisplayLane,result);
+            bool rescued = raw == Judgement.Miss && result == Judgement.Hit && Session.Skill == SkillKind.Encore;
+            ui.Feedback(result, rescued);
+            world.Impact(CurrentChart.notes[index].DisplayLane,result, rescued);
             if (result != Judgement.Miss) effects.PlayOneShot(tapSound,result==Judgement.Perfect?.45f:.28f);
         }
 
@@ -209,6 +212,7 @@ namespace AriaSymphony
             State=FlightState.Menu;
             stoppedTime=0;
             world.HideNotes();
+            world.ClearFeedback();
             ui.Show(State);
             ui.Select(SelectedCharacter,SelectedDifficulty);
         }

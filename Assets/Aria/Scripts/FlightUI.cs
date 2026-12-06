@@ -43,6 +43,25 @@ namespace AriaSymphony
         [SerializeField] UnityEngine.UI.RawImage pilotImage;
         [SerializeField] TMP_FontAsset font;
         float judgementLife;
+        FlightGame owner;
+        FlightScreenEffects screenEffects;
+        CanvasGroup[] screenGroups;
+        CanvasGroup toast;
+        TextMeshProUGUI toastTitle;
+        TextMeshProUGUI toastDetail;
+        UnityEngine.UI.Image toastAccent;
+        UnityEngine.UI.RawImage toastPortrait;
+        TextMeshProUGUI songClock;
+        TextMeshProUGUI milestone;
+        float toastLife;
+        float milestoneLife;
+        float comboPop;
+        float reveal = 1;
+        float resultReveal = 2;
+        int lastCombo;
+        int finalScore;
+        bool skillWasActive;
+        bool encoreWasReady;
 
         public static readonly string[] SkillNames = { "AUTO-NOTE", "JUDGMENT UP", "RHYTHM ASSIST", "ENCORE" };
         public static readonly string[] PilotNames = { "ARIA", "KAEL", "LYRA", "NOVA" };
@@ -55,6 +74,8 @@ namespace AriaSymphony
 
         public void Bind(FlightGame game)
         {
+            owner = game;
+            BuildPresentation();
             for (int i = 0; i < characters.Length; i++) { int index = i; characters[i].onClick.AddListener(() => game.SelectCharacter(index)); }
             for (int i = 0; i < difficulties.Length; i++) { int index = i; difficulties[i].onClick.AddListener(() => game.SelectDifficulty(index)); }
             start.onClick.AddListener(game.StartRun);
@@ -92,12 +113,62 @@ namespace AriaSymphony
             pause.SetActive(state == FlightState.Paused);
             results.SetActive(state == FlightState.Results);
             readyLabel.gameObject.SetActive(false);
+            if (screenGroups == null) return;
+            reveal = 0;
+            if (screenGroups != null)
+                foreach (var group in screenGroups) group.alpha = 0;
+            if (state == FlightState.Menu || state == FlightState.Results)
+            {
+                skillWasActive = false;
+                encoreWasReady = false;
+                toastLife = milestoneLife = 0;
+                lastCombo = 0;
+                screenEffects.ResetEffect();
+            }
+            if (state == FlightState.Playing && owner != null && owner.Session != null && owner.Session.Resolved == 0)
+            {
+                skillWasActive = false;
+                encoreWasReady = owner.Session.Skill == SkillKind.Encore;
+                lastCombo = 0;
+                toastLife = milestoneLife = 0;
+                judgementLife = comboPop = 0;
+                judgement.text = "";
+                screenEffects.ResetEffect();
+            }
+        }
+
+        void Update()
+        {
+            if (screenGroups == null) return;
+            float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
+            reveal = Mathf.Min(1, reveal + delta * 4);
+            foreach (var group in screenGroups) group.alpha = 1 - Mathf.Pow(1 - reveal, 3);
+            if (owner.State == FlightState.Results)
+            {
+                resultReveal = Mathf.Min(2, resultReveal + delta);
+                float t = Mathf.Clamp01(resultReveal / 1.1f);
+                resultScore.text = Mathf.RoundToInt(finalScore * (1 - Mathf.Pow(1 - t, 3))).ToString("N0");
+                float pop = Mathf.Sin(Mathf.Clamp01(resultReveal / .65f) * Mathf.PI) * .10f;
+                rank.rectTransform.localScale = Vector3.one * (1 + pop);
+            }
         }
 
         public void UpdateHud(RhythmSession session, double time, float duration, float delta)
         {
             score.text = session.Score.ToString("N0");
             combo.text = session.Combo.ToString();
+            if (session.Combo != lastCombo)
+            {
+                comboPop = session.Combo > lastCombo ? 1 : 0;
+                if (session.Combo > 0 && session.Combo % 25 == 0)
+                {
+                    milestone.text = session.Combo + " COMBO";
+                    milestoneLife = 1.3f;
+                }
+                lastCombo = session.Combo;
+            }
+            comboPop = Mathf.Max(0, comboPop - delta * 5);
+            combo.rectTransform.localScale = Vector3.one * (1 + Mathf.Sin(comboPop * Mathf.PI) * .10f);
             songLabel.text = "WITH GLORY I SHALL FALL  /  " + session.Chart.difficulty.ToUpperInvariant();
             speed.text = (session.SpeedAt(time) / session.Chart.startSpeed).ToString("0.00") + "x";
             progressFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)time / duration), 1);
@@ -109,7 +180,7 @@ namespace AriaSymphony
                 bool active = session.BoostActive(time);
                 energyFill.rectTransform.anchorMax = new Vector2(active ? (float)(session.SkillRemaining(time) / session.BoostDuration) : (float)session.Energy / session.Chart.energyCapacity, 1);
                 energyFill.color = active ? AriaPalette.Gold : AriaPalette.Cyan;
-                skillStatus.text = active ? (session.SkillRemaining(time) < 2 ? "BERSIAP KEMBALI MANUAL" : "AKTIF  /  " + session.SkillRemaining(time).ToString("0.0") + "s") : session.Energy + " / " + session.Chart.energyCapacity + "  ENERGI";
+                skillStatus.text = active ? (session.SkillRemaining(time) < 2 ? (session.Skill == SkillKind.AutoNote ? "BERSIAP KEMBALI MANUAL" : "EFEK SEGERA BERAKHIR") : "AKTIF  /  " + session.SkillRemaining(time).ToString("0.0") + "s") : session.Energy + " / " + session.Chart.energyCapacity + "  ENERGI";
             }
             else if (session.Skill == SkillKind.Encore)
             {
@@ -126,18 +197,41 @@ namespace AriaSymphony
             }
             readyLabel.gameObject.SetActive(time < 0);
             readyLabel.text = "SIAP TERBANG";
+            bool activeSkill = session.BoostActive(time);
+            if (activeSkill && !skillWasActive)
+                Toast(SkillNames[(int)session.Skill], session.Skill == SkillKind.AutoNote ? "SEMUA JALUR PERFECT  /  10 DETIK" : "PENILAIAN MENINGKAT  /  20 DETIK", (int)session.Skill);
+            else if (!activeSkill && skillWasActive)
+                Toast(session.Skill == SkillKind.AutoNote ? "KEMBALI MANUAL" : "JUDGMENT UP SELESAI", "LANJUTKAN IRAMAMU", (int)session.Skill);
+            skillWasActive = activeSkill;
+            bool encoreReady = session.Skill == SkillKind.Encore && time >= session.EncoreReadyAt;
+            if (encoreReady && !encoreWasReady && time > 1)
+                Toast("ENCORE SIAP", "SATU NOT DAPAT DISELAMATKAN", (int)SkillKind.Encore);
+            encoreWasReady = encoreReady;
+            toastLife = Mathf.Max(0, toastLife - delta);
+            toast.alpha = Mathf.Min(1, toastLife * 3.5f);
+            milestoneLife = Mathf.Max(0, milestoneLife - delta);
+            milestone.color = AriaPalette.Alpha(AriaPalette.Gold, Mathf.Min(1, milestoneLife * 3));
+            milestone.rectTransform.localScale = Vector3.one * (1 + Mathf.Max(0, milestoneLife - 1) * .15f);
+            int elapsed = Mathf.Max(0, (int)time);
+            int total = (int)duration;
+            songClock.text = string.Format("{0:00}:{1:00}  /  {2:00}:{3:00}", elapsed / 60, elapsed % 60, total / 60, total % 60);
+            screenEffects.Render(delta, session.AutoActive(time));
         }
 
-        public void Feedback(Judgement result)
+        public void Feedback(Judgement result, bool rescued = false)
         {
             judgement.text = result == Judgement.Miss ? "MISS" : result == Judgement.Hit ? "HIT" : result == Judgement.Good ? "GOOD" : "PERFECT";
             judgement.color = result == Judgement.Miss ? AriaPalette.Rose : result == Judgement.Perfect ? AriaPalette.Gold : AriaPalette.Cyan;
             judgementLife = .52f;
+            if (result == Judgement.Miss) screenEffects.Miss();
+            if (rescued) Toast("ENCORE", "NOT DISELAMATKAN", (int)SkillKind.Encore);
         }
 
         public void ShowResults(RhythmSession session)
         {
             Show(FlightState.Results);
+            finalScore = session.Score;
+            resultReveal = 0;
             rank.text = session.Rank;
             rank.color = session.Rank == "EX" || session.Rank == "SSS" ? AriaPalette.Gold : AriaPalette.Cyan;
             resultScore.text = session.Score.ToString("N0");
@@ -146,6 +240,50 @@ namespace AriaSymphony
             for (int i = 0; i < counts.Length; i++) resultCounts[i].text = counts[i].ToString();
             resultMiss.text = session.MissPercent.ToString("0.00") + "% MISS";
             resultCombo.text = session.MaxCombo + " MAX COMBO";
+        }
+
+        void Toast(string title, string detail, int pilot)
+        {
+            toastTitle.text = title;
+            toastDetail.text = detail;
+            toastPortrait.texture = portraits[pilot];
+            Color accent = pilot == 0 ? AriaPalette.Cyan : pilot == 2 ? AriaPalette.Mint : AriaPalette.Violet;
+            toastAccent.color = accent;
+            toastTitle.color = accent;
+            toastLife = 2;
+            toast.alpha = 1;
+        }
+
+        void BuildPresentation()
+        {
+            screenGroups = new[] { menu.AddComponent<CanvasGroup>(), hud.AddComponent<CanvasGroup>(), pause.AddComponent<CanvasGroup>(), results.AddComponent<CanvasGroup>() };
+            var edgeObject = new GameObject("FlightEdgeEffects", typeof(RectTransform));
+            Place(edgeObject, hud.transform, 0, 0, 1600, 900);
+            edgeObject.transform.SetAsFirstSibling();
+            screenEffects = edgeObject.AddComponent<FlightScreenEffects>();
+            screenEffects.raycastTarget = false;
+            Panel(hud.transform, "DeckAccent", 24, 20, 180, 2, AriaPalette.Cyan);
+            Text(hud.transform, "TOTAL POIN", 1120, 28, 260, 18, 10, AriaPalette.Muted).alignment = TextAlignmentOptions.Right;
+            score.alignment = TextAlignmentOptions.Right;
+            score.fontSize = 33;
+            combo.fontSize = 68;
+            combo.alignment = TextAlignmentOptions.Center;
+            judgement.fontSize = 38;
+            Place(judgement.gameObject, hud.transform, 590, 578, 420, 65);
+            songClock = Text(hud.transform, "00:00", 1155, 87, 240, 20, 11, AriaPalette.Muted);
+            songClock.alignment = TextAlignmentOptions.Right;
+            milestone = Text(hud.transform, "", 550, 250, 500, 38, 23, AriaPalette.Alpha(AriaPalette.Gold, 0), FontStyles.Bold);
+            milestone.alignment = TextAlignmentOptions.Center;
+            var toastPanel = Panel(hud.transform, "SkillAnnouncement", 530, 152, 540, 88, AriaPalette.Alpha(AriaPalette.Panel, .94f));
+            toast = toastPanel.AddComponent<CanvasGroup>();
+            toast.blocksRaycasts = false;
+            toast.alpha = 0;
+            toastAccent = Panel(toastPanel.transform, "SkillAccent", 0, 0, 3, 88, AriaPalette.Cyan).GetComponent<UnityEngine.UI.Image>();
+            toastPortrait = Picture(toastPanel.transform, portraits[0], 16, 14, 60, 60);
+            toastTitle = Text(toastPanel.transform, "", 94, 17, 430, 30, 23, AriaPalette.Cyan, FontStyles.Bold);
+            toastDetail = Text(toastPanel.transform, "", 96, 53, 420, 22, 12, AriaPalette.Muted);
+            Panel(results.transform, "ReportAccent", 80, 125, 160, 2, AriaPalette.Cyan);
+            Panel(pause.transform, "PauseAccent", 730, 294, 140, 2, AriaPalette.Cyan);
         }
 
         // Called once by the scene builder. The resulting Canvas and references are saved.

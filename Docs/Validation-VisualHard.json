@@ -1,0 +1,17 @@
+{
+    "skill": "JudgmentUp",
+    "difficulty": "Hard",
+    "rank": "EX",
+    "notes": 577,
+    "resolved": 577,
+    "score": 57700,
+    "perfect": 577,
+    "good": 0,
+    "hit": 0,
+    "miss": 0,
+    "manualArrows": 19,
+    "maxCombo": 577,
+    "sawBoost": true,
+    "sawReturnToManual": true,
+    "wallSeconds": 233.90575940000008
+}

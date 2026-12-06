@@ -29,6 +29,19 @@ Perpindahan bebas tetap tersedia. Chart hanya meminta perpindahan tanpa panah pa
 
 Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
+Paket Windows dengan pembaruan visual tersedia di `Builds/AriaSymphony-Windows-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+
+## Tampilan dan efek gameplay
+
+- Pesawat keramik dengan sayap berdimensi, rumah mesin, aileron bergerak, kemiringan saat berpindah, dan jejak ion berpartikel.
+- Lintasan bercahaya dengan panel, beacon, gerbang orbital, nebula, serta planet bertekstur prosedural dan atmosfer.
+- Not memiliki halo pendekatan dan jejak cahaya. Tiga reseptor jalur memberi respons sesuai hasil penilaian.
+- Perfect/Good/Hit memunculkan gelombang dan percikan berwarna; Miss memakai gelombang yang menyusut dan warna rose di tepi layar.
+- Auto-note memakai orbit cyan, jejak mesin lebih panjang, efek kecepatan di tepi layar, dan zoom kamera. Judgment Up memakai orbit violet; Rhythm Assist memakai orbit mint yang lebih tenang; Encore memberi ledakan violet dan pengumuman ketika menyelamatkan not.
+- HUD menampilkan pengumuman skill, milestone setiap 25 combo, animasi combo, waktu lagu, transisi layar, dan animasi skor pada hasil akhir.
+
+Efek mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan visual mempertahankan chart, waktu penilaian, skor, dan parameter skill. Detail pemeriksaan ada di `Docs/VisualPolish.md`.
+
 ## Pilot dan skill
 
 Nama pilot merupakan nama sementara untuk prototipe. Setiap pilot memiliki satu kemampuan.
@@ -79,11 +92,15 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 | `Assets/Aria/Scripts/RhythmSession.cs` | Penilaian, skor, combo, rank, kecepatan dasar, energi, dan empat skill |
 | `Assets/Aria/Scripts/FlightGame.cs` | Input, jam audio DSP, pause, pemutaran lagu, serta alur menu sampai hasil |
 | `Assets/Aria/Scripts/FlightWorld.cs` | Pesawat, lintasan, tampilan not, lingkungan, dan kamera |
+| `Assets/Aria/Scripts/FlightEffects.cs` | Partikel, gelombang hit, reseptor jalur, dan orbit skill dengan jumlah objek tetap |
+| `Assets/Aria/Scripts/FlightScreenEffects.cs` | Warna dan efek kecepatan di tepi layar |
 | `Assets/Aria/Scripts/FlightUI.cs` | Menu, HUD, pemilihan pilot, jeda, hasil, serta volume musik/efek |
 | `Assets/Aria/Shaders` | Shader lintasan, sinyal neon, dan langit |
 | `AgentScripts/BuildAria.cs` | Membuat ulang scene, material, pengaturan audio, dan referensi UI melalui Editor |
 | `AgentScripts/VerifyRhythmRules.cs` | Pemeriksaan deterministik aturan permainan |
 | `AgentScripts/Playthrough.cs` | Penggerak input khusus verifikasi Editor; tidak masuk build |
+| `AgentScripts/PolishVisuals.cs` | Memperbarui material, referensi efek, pencahayaan, dan post-processing scene |
+| `AgentScripts/VerifyVisualPolish.cs` | Memeriksa efek/pause serta menyiapkan skenario tangkapan visual khusus Editor |
 | `Docs/PRD.md` | PRD yang menjadi acuan |
 
 ## Memeriksa aturan permainan
@@ -103,4 +120,4 @@ Ilustrasi karakter serta jacket diambil dari aset Aria Symphony yang sebelumnya 
 
 ## Lingkup versi ini
 
-Versi ini merupakan prototipe satu lagu dengan dua chart dan empat skill. Tidak ada boss, rintangan, multiplayer, atau sistem HP. Penyesuaian chart, keseimbangan skill, timing perangkat, dan identitas final pilot tetap menjadi pekerjaan playtest berikutnya.
+Versi ini menyediakan satu lagu, dua chart, dan empat skill dengan tampilan orbital serta efek gameplay. Pembaruan visual 5 Desember 2026 mempertahankan chart dan parameter skill yang sudah dimainkan dan disetujui untuk versi ini. Tidak ada boss, rintangan, multiplayer, atau sistem HP. Tambahan lagu, pembukaan karakter, dan penyesuaian untuk perangkat lain merupakan pengembangan terpisah.

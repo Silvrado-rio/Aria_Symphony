@@ -26,8 +26,8 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
-    - _Cloud: {r: 0.16764706, g: 0.14411765, b: 0.25, a: 0.25}
+    - _Cloud: {r: 0.3017647, g: 0.25941178, b: 0.45, a: 0.45}
     - _Deep: {r: 0.03137255, g: 0.050980393, b: 0.14117648, a: 1}
-    - _Signal: {r: 0.047058824, g: 0.10447059, b: 0.12, a: 0.12}
+    - _Signal: {r: 0.12549019, g: 0.27858824, b: 0.32, a: 0.32}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
