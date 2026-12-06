@@ -16,6 +16,25 @@ namespace AriaSymphony
         public static readonly Shape[] Shapes = { Build(0), Build(1), Build(2), Build(3), Build(4) };
         public static Color Tint(int type) => type == 0 ? AriaPalette.NoteGreen : type == 1 ? AriaPalette.NoteBlue : AriaPalette.NoteYellow;
 
+        public static Vector3 OutlinePoint(int type, int point, int count = 48)
+        {
+            if (type < 2)
+            {
+                float phase = (point % count) * 4f / count;
+                int segment = (int)phase; float t = phase - segment, u = 1 - t;
+                Vector2 a, b, c, d;
+                if(segment==0){a=new Vector2(0,.78f);b=new Vector2(-.4f,.78f);c=new Vector2(-.88f,.62f);d=new Vector2(-.86f,.18f);}
+                else if(segment==1){a=new Vector2(-.86f,.18f);b=new Vector2(-.83f,-.18f);c=new Vector2(-.4f,-.95f);d=new Vector2(0,-1.04f);}
+                else if(segment==2){a=new Vector2(0,-1.04f);b=new Vector2(.4f,-.95f);c=new Vector2(.83f,-.18f);d=new Vector2(.86f,.18f);}
+                else{a=new Vector2(.86f,.18f);b=new Vector2(.88f,.62f);c=new Vector2(.4f,.78f);d=new Vector2(0,.78f);}
+                var p = u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d;
+                if(type==1)p.y=-p.y;
+                return p;
+            }
+            float angle = point * Mathf.PI * 2 / count;
+            return new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0);
+        }
+
         static Shape Build(int type)
         {
             var vertices = new List<Vector3>();
@@ -45,9 +64,15 @@ namespace AriaSymphony
             }
             else
             {
-                Stroke(vertices, triangles, new Vector2(-.63f, 0), new Vector2(.63f, 0), .12f);
-                Stroke(vertices, triangles, new Vector2(-.63f, -.13f), new Vector2(-.63f, .13f), .08f);
-                Stroke(vertices, triangles, new Vector2(.63f, -.13f), new Vector2(.63f, .13f), .08f);
+                for(int i=0;i<2;i++)
+                {
+                    float y=.05f+i*.30f;
+                    Stroke(vertices,triangles,new Vector2(-.26f,y-.12f),new Vector2(0,y+.12f),.10f);
+                    Stroke(vertices,triangles,new Vector2(0,y+.12f),new Vector2(.26f,y-.12f),.10f);
+                }
+                Stroke(vertices, triangles, new Vector2(-.44f,-.38f), new Vector2(.44f,-.38f), .08f);
+                Stroke(vertices, triangles, new Vector2(-.44f,-.46f), new Vector2(-.44f,-.30f), .07f);
+                Stroke(vertices, triangles, new Vector2(.44f,-.46f), new Vector2(.44f,-.30f), .07f);
             }
             return new Shape(vertices.ToArray(), triangles.ToArray());
         }

@@ -14,7 +14,7 @@ Aria Symphony is a single-player desktop rhythm flight game. Requirements are in
 - No boss, obstacles, multiplayer, authentication, or unapproved character-unlock rule is added.
 - Visual work uses `feature/gameplay-visuals`, based on `fe1ec45`. The pre-existing local PlayerSettings change (empty preloadedAssets) is preserved and excluded from the visual commit.
 - On 5 December the owner approved chart and skill behavior after playing. Preserve `RhythmSession.cs`, chart JSON, input semantics and audio timing during visual work.
-- `FlightEffects` owns fixed pools of hit rings, two bounded particle systems, lane receptors and skill orbits. It is constructed by `FlightWorld`; it does not need an extra scene component. Both particle systems are manually simulated and paused after Emit, because Emit can start a stopped system.
+- `FlightEffects` owns two bounded particle systems and skill orbits; the former hit rings and lane receptors were removed during the timing-cue correction. It is constructed by `FlightWorld`; it does not need an extra scene component. Both particle systems are manually simulated and paused after Emit, because Emit can start a stopped system.
 - `FlightUI.Bind` constructs the extra presentation layer (edge effects, toast, milestones and CanvasGroups) using existing scene references. Keep `Construct` usable before runtime presentation exists.
 - Visual shaders/materials are scene-referenced. `AgentScripts/PolishVisuals.cs` applies lighting, volume and new material slots without rebuilding the entire scene or rewriting PlayerSettings. After recreating a scene with `BuildAria`, run `PolishVisuals.Apply` as a separate command.
 - Detailed evidence for the visual pass is in `Docs/VisualPolish.md`; screenshots staged with `VerifyVisualPolish.Stage` are not human playthrough evidence.
@@ -26,3 +26,13 @@ Aria Symphony is a single-player desktop rhythm flight game. Requirements are in
 Art direction: a luminous orbital runway with a white/cyan aircraft and cyan/violet space lighting. Palette is defined in `AriaPalette.cs`; readable musical cues take priority over background effects.
 
 Initial inspection: 30 November 2026, base commit `c3fb4fd`.
+
+## Orbital menu and phrase charts (6 December 2026)
+
+- The owner now explicitly requests chart and hold mechanics changes. Current charts are 120 Normal / 305 Hard, with phrase rests, half-beat pairs and Space durations. Preserve audio tempo, original anchors used by retained notes, long lane blocks, scoring/ranks and four skill parameters. `Tools/arrange_phrases.py` is also called by `build_charts.py`.
+- Optional `ChartNote.duration` > 0 means a Space hold. `RhythmSession` owns hold index, head grade and automatic sustain; `FlightGame` owns physical held state and feeds the frozen/resumed audio clock. Score/energy/combo once at the tail; early release is Miss with normal skill handling. Auto-note acquired at the head carries through the tail.
+- `FlightUI` is partial: `FlightMenus.cs` constructs the new menu and pause views in Bind using scene font/portraits. Serialized old view children are disabled; active button references are replaced before listeners are bound. No scene rebuild is required. Runtime menu pages are Dashboard, Song and Pilots; settings/info are modal. One real song and four existing pilots only.
+- `OrbitalGraphic` supplies a bounded vector backdrop/record and circular artwork geometry. Art/SongCover.png is the user's supplied image. Record transforms rotate; texture UVs crop to preserve image proportions. No new rendering package.
+- Gameplay uses upright pick notes over the flat aircraft-following cue. A/J/Space and D/K/Space are vertically arranged at the sides. Hold ribbons use pooled geometry and a tail bar.
+- Local best score, weighted score accuracy and best rank are independently saved per chart version/difficulty. Verification drivers must restore prior PlayerPrefs so automated EX results never become user records.
+- Run `VerifyMenuHolds.Rules` and `.Runtime`, plus existing rhythm/control/effect checks. Visual Stage captures are not human performance evidence. Build stays in Builds/AriaSymphony.

@@ -21,6 +21,8 @@ namespace AriaSymphony
         double pausedDsp;
         double stoppedTime;
         int lane = 1;
+        bool spaceHeld;
+        public bool SpaceHeld => spaceHeld;
         public FlightState State { get; private set; } = FlightState.Menu;
         public RhythmSession Session { get; private set; }
         public int SelectedCharacter { get; private set; }
@@ -76,20 +78,27 @@ namespace AriaSymphony
                 if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) Move(1);
                 if (keyboard.jKey.wasPressedThisFrame) PressNote(0);
                 if (keyboard.kKey.wasPressedThisFrame) PressNote(1);
-                if (keyboard.spaceKey.wasPressedThisFrame) PressNote(4);
+                if (keyboard.spaceKey.wasPressedThisFrame) SetSpaceHeld(true);
+                if (keyboard.spaceKey.wasReleasedThisFrame) SetSpaceHeld(false);
             }
+            if (Session.PollHold(time, spaceHeld, out int heldIndex, out Judgement holdResult)) Resolve(heldIndex, holdResult, time);
             var notes = Session.Chart.notes;
             for (int i = 0; i < notes.Length; i++)
             {
-                if (Session.Results[i] != Judgement.Pending) continue;
+                if (Session.Results[i] != Judgement.Pending || Session.HoldingIndex == i) continue;
                 if (notes[i].time > time) break;
-                if (Session.AutoActive(notes[i].time)) Resolve(i, Judgement.Perfect, notes[i].time);
+                if (Session.AutoActive(notes[i].time))
+                {
+                    if (notes[i].IsHold) Session.BeginHold(i, notes[i].time, true);
+                    else Resolve(i, Judgement.Perfect, notes[i].time);
+                }
                 else if (time > notes[i].time + Session.HitWindow) Resolve(i, Judgement.Miss, time);
             }
             float pulse = Mathf.Pow(Mathf.Max(0, Mathf.Cos((float)(time - CurrentChart.offset) * CurrentChart.bpm / 60 * Mathf.PI * 2)), 12);
             world.SetSkillVisuals(Session, time);
             world.Render(delta, Session.SpeedAt(time), lane, Session.AutoActive(time), pulse);
-            world.ShowNotes(CurrentChart, Session.Results, time);
+            world.ShowNotes(CurrentChart, Session.Results, time, Session.HoldingIndex);
+            ui.UpdateHold(Session, time);
             ui.UpdateHud(Session, time, song.length, delta);
             if (time >= song.length + .1) CompleteRun();
         }
@@ -117,6 +126,7 @@ namespace AriaSymphony
             Session = new RhythmSession(CurrentChart,(SkillKind)SelectedCharacter);
             world.ResetFlight();
             lane = 1;
+            spaceHeld = false;
             stoppedTime = 0;
             dspStart = AudioSettings.dspTime + .75;
             music.pitch = 1;
@@ -153,6 +163,14 @@ namespace AriaSymphony
             else lane = Mathf.Clamp(lane + direction,0,2);
         }
 
+        public void SetSpaceHeld(bool held)
+        {
+            if (State != FlightState.Playing) return;
+            bool pressed = held && !spaceHeld;
+            spaceHeld = held;
+            if (pressed) PressNote(4);
+        }
+
         public void PressNote(int type)
         {
             if (State != FlightState.Playing || SongTime < 0 || (type != 0 && type != 1 && type != 4)) return;
@@ -174,7 +192,11 @@ namespace AriaSymphony
                 double error = Math.Abs(note.time-now);
                 if (error <= nearest) { candidate=i; nearest=error; }
             }
-            if (candidate >= 0) Resolve(candidate,Session.JudgeTiming(nearest),now);
+            if (candidate >= 0)
+            {
+                if (CurrentChart.notes[candidate].IsHold) Session.BeginHold(candidate, now);
+                else Resolve(candidate,Session.JudgeTiming(nearest),now);
+            }
         }
 
         void Resolve(int index,Judgement raw,double time)
@@ -208,6 +230,7 @@ namespace AriaSymphony
                 State=FlightState.Playing;
             }
             else return;
+            if (State == FlightState.Playing && Keyboard.current != null) spaceHeld = Keyboard.current.spaceKey.isPressed;
             ui.Show(State);
         }
 
@@ -215,6 +238,7 @@ namespace AriaSymphony
         {
             music.Stop();
             effects.Stop();
+            spaceHeld=false;
             State=FlightState.Menu;
             stoppedTime=0;
             world.HideNotes();
@@ -232,8 +256,22 @@ namespace AriaSymphony
             music.Stop();
             world.HideNotes();
             State=FlightState.Results;
+            SaveRecord();
             ui.ShowResults(Session);
             effects.PlayOneShot(finishSound,.7f);
+        }
+
+        public string RecordKey => "Aria.PhraseChart2." + CurrentChart.difficulty;
+        void SaveRecord()
+        {
+            string key = RecordKey;
+            PlayerPrefs.SetInt(key + ".Score", Math.Max(PlayerPrefs.GetInt(key + ".Score", 0), Session.Score));
+            string[] ranks = { "D", "C", "B", "A", "SSS", "EX" };
+            if (Array.IndexOf(ranks, Session.Rank) > Array.IndexOf(ranks, PlayerPrefs.GetString(key + ".Rank", "")))
+                PlayerPrefs.SetString(key + ".Rank", Session.Rank);
+            float accuracy = (float)Session.Score / (Session.Results.Length * 100) * 100;
+            PlayerPrefs.SetFloat(key + ".Accuracy", Math.Max(PlayerPrefs.GetFloat(key + ".Accuracy", 0), accuracy));
+            PlayerPrefs.Save();
         }
 
         public void SetMusicVolume(float value)

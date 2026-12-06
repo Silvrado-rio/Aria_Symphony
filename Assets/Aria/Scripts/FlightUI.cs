@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AriaSymphony
 {
-    public sealed class FlightUI : MonoBehaviour
+    public sealed partial class FlightUI : MonoBehaviour
     {
         [SerializeField] GameObject menu;
         [SerializeField] GameObject hud;
@@ -76,6 +76,7 @@ namespace AriaSymphony
         public void Bind(FlightGame game)
         {
             owner = game;
+            BuildReferenceMenus();
             BuildPresentation();
             for (int i = 0; i < characters.Length; i++) { int index = i; characters[i].onClick.AddListener(() => game.SelectCharacter(index)); }
             for (int i = 0; i < difficulties.Length; i++) { int index = i; difficulties[i].onClick.AddListener(() => game.SelectDifficulty(index)); }
@@ -102,6 +103,7 @@ namespace AriaSymphony
                 characters[i].GetComponent<UnityEngine.UI.Outline>().enabled=i==character;
             }
             for (int i = 0; i < difficulties.Length; i++) difficulties[i].GetComponent<UnityEngine.UI.Image>().color = i == difficulty ? AriaPalette.Violet : AriaPalette.Raised;
+            RefreshSongDetails();
             pilotImage.texture = portraits[character];
             skillName.text = SkillNames[character];
             energyFill.transform.parent.gameObject.SetActive(character != (int)SkillKind.RhythmAssist);
@@ -114,6 +116,8 @@ namespace AriaSymphony
             pause.SetActive(state == FlightState.Paused);
             results.SetActive(state == FlightState.Results);
             readyLabel.gameObject.SetActive(false);
+            if(state == FlightState.Paused) RefreshPause();
+            if(state == FlightState.Menu && dashboardPage != null) ShowMenuPage("Dashboard");
             if (screenGroups == null) return;
             reveal = 0;
             if (screenGroups != null)
@@ -141,6 +145,8 @@ namespace AriaSymphony
         void Update()
         {
             if (screenGroups == null) return;
+            if(owner.State == FlightState.Menu)
+                foreach(var record in spinningRecords) if(record.gameObject.activeInHierarchy) record.Rotate(0,0,-9*Time.unscaledDeltaTime);
             float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
             reveal = Mathf.Min(1, reveal + delta * 4);
             foreach (var group in screenGroups) group.alpha = 1 - Mathf.Pow(1 - reveal, 3);
@@ -290,7 +296,7 @@ namespace AriaSymphony
             toastTitle = Text(toastPanel.transform, "", 94, 17, 430, 30, 23, AriaPalette.Cyan, FontStyles.Bold);
             toastDetail = Text(toastPanel.transform, "", 96, 53, 420, 22, 12, AriaPalette.Muted);
             Panel(results.transform, "ReportAccent", 80, 125, 160, 2, AriaPalette.Cyan);
-            Panel(pause.transform, "PauseAccent", 730, 294, 140, 2, AriaPalette.Cyan);
+
             foreach (var text in hud.GetComponentsInChildren<TextMeshProUGUI>(true))
                 if (text.text == "A  KIRI    KANAN  D" || text.text == "J   HIJAU" || text.text == "K   BIRU") text.gameObject.SetActive(false);
             foreach (var text in menu.GetComponentsInChildren<TextMeshProUGUI>(true))
@@ -299,24 +305,27 @@ namespace AriaSymphony
                     text.text = "A / D  panah & pindah    J  hijau    K  biru    SPASI  garis kuning    ESC  jeda";
                     text.fontSize = 15;
                 }
-            ControlLegend(222, "ARAH", new[] { 2, 3, 4 }, new[] { "A", "D", "SPASI" });
-            ControlLegend(1080, "NOT", new[] { 4, 0, 1 }, new[] { "SPASI", "J", "K" });
+            ControlLegend(66, "KIRI", new[] { 2, 0, 4 }, new[] { "A", "J", "SPASI" });
+            ControlLegend(1354, "KANAN", new[] { 3, 1, 4 }, new[] { "D", "K", "SPASI" });
+            var pilot=pilotImage.transform.parent;
+            Place(pilot.gameObject,hud.transform,30,310,110,120);
+            Place(pilotImage.gameObject,pilot,7,7,96,96);
+            foreach(var label in pilot.GetComponentsInChildren<TextMeshProUGUI>())label.gameObject.SetActive(false);
+            holdLabel=Text(hud.transform,"",520,758,560,44,27,AriaPalette.NoteYellow,FontStyles.Bold);
+            holdLabel.alignment=TextAlignmentOptions.Center;
+            holdLabel.gameObject.SetActive(false);
         }
 
         void ControlLegend(float x, string title, int[] types, string[] keys)
         {
-            var legend = Panel(hud.transform, "Controls" + title, x, 704, 300, 172, AriaPalette.Alpha(AriaPalette.Panel, .94f));
-            Text(legend.transform, title, 16, 12, 260, 18, 10, AriaPalette.Muted);
-            for (int i = 0; i < types.Length; i++)
+            var legend=Panel(hud.transform,"Controls"+title,x,432,180,442,AriaPalette.Alpha(AriaPalette.Panel,.35f));
+            for(int i=0;i<types.Length;i++)
             {
-                var iconObject = new GameObject("ControlIcon" + keys[i], typeof(RectTransform), typeof(CanvasRenderer));
-                Place(iconObject, legend.transform, 20 + i * 96, 40, 68, 68);
-                var icon = iconObject.AddComponent<NoteControlIcon>();
-                icon.Configure(types[i]);
-                controlIcons.Add(icon);
-                var key = Panel(legend.transform, "Key" + keys[i], 21 + i * 96, 122, 66, 30, AriaPalette.Raised);
-                Panel(key.transform, "Accent", 0, 0, 66, 1, NoteGlyph.Tint(types[i]));
-                Text(key.transform, keys[i], 2, 3, 62, 25, keys[i] == "SPASI" ? 12 : 16, AriaPalette.Ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
+                var iconObject=new GameObject("ControlIcon"+keys[i],typeof(RectTransform),typeof(CanvasRenderer));
+                Place(iconObject,legend.transform,36,i*142+4,108,108);
+                var icon=iconObject.AddComponent<NoteControlIcon>();icon.Configure(types[i]);controlIcons.Add(icon);
+                var key=Panel(legend.transform,"Key"+keys[i],52,i*142+112,76,26,AriaPalette.Raised);
+                Text(key.transform,keys[i],0,1,76,25,keys[i]=="SPASI"?13:18,AriaPalette.Ink,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
             }
         }
 

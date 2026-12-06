@@ -51,7 +51,7 @@ public static class VerifyFollowingTarget
             var chart = new SongChart { duration=10, notes=new[] {new ChartNote {time=3,lane=authoredLane,type=kind}} };
             world.ShowNotes(chart,new[] {Judgement.Pending},3);
             var note = world.transform.Find("NoteView0");
-            Check(Vector3.Distance(note.position,target.position)<.001f,"Note type "+kind+" does not arrive at the circle center on its beat");
+            Check(Math.Abs(note.position.x-target.position.x)<.001f && Math.Abs(note.position.z-target.position.z)<.001f && Math.Abs(note.position.y-(kind==4?FlightWorld.TimingHeight:1.10f))<.001f,"Note type "+kind+" does not arrive at the circle center on its beat");
             if (kind==4)
             {
                 var line=note.Find("DirectionArrow").GetComponent<LineRenderer>();

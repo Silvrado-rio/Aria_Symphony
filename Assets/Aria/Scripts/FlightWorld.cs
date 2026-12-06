@@ -51,6 +51,10 @@ namespace AriaSymphony
             public LineRenderer halo;
             public LineRenderer stem;
             public LineRenderer barGlow;
+            public Mesh holdRibbon;
+            public GameObject holdBody;
+            public LineRenderer holdTail;
+            public readonly Vector3[] holdVertices = new Vector3[4];
             public MeshFilter glyph;
             public MeshRenderer glyphRenderer;
             public int kind = -1;
@@ -174,20 +178,21 @@ namespace AriaSymphony
             effects.Render(delta, visualSpeed, boostBlend, musicPulse);
         }
 
-        public void ShowNotes(SongChart chart, Judgement[] results, double songTime)
+        public void ShowNotes(SongChart chart, Judgement[] results, double songTime, int holdingIndex = -1)
         {
             int shown = 0;
             for (int i = 0; i < chart.notes.Length && shown < noteViews.Length; i++)
             {
                 var note = chart.notes[i];
-                double distanceInTime = note.time - songTime;
+                bool holding = i == holdingIndex;
+                double distanceInTime = holding ? 0 : note.time - songTime;
                 if (results[i] != Judgement.Pending || distanceInTime < -.30 || distanceInTime > 4.5) continue;
                 float z = JudgementZ + (float)distanceInTime * visualSpeed;
                 var view = noteViews[shown++];
                 view.root.SetActive(true);
-                view.root.transform.localPosition = new Vector3(Center(z) - Center(JudgementZ) + (note.DisplayLane - 1) * 3.2f, TimingHeight, z);
-                // Slightly tilted floor notes keep the music glyph readable and share the circle's center.
-                view.root.transform.rotation = note.IsSpace ? Quaternion.identity : Quaternion.Euler(75, 0, 0);
+                view.root.transform.localPosition = new Vector3(Center(z) - Center(JudgementZ) + (note.DisplayLane - 1) * 3.2f, note.IsSpace ? TimingHeight : 1.10f, z);
+                // Upright pick notes arrive over the aircraft-following floor cue.
+                view.root.transform.rotation = note.IsSpace ? Quaternion.identity : Quaternion.Euler(15, 0, 0);
                 Color color = NoteGlyph.Tint(note.type);
                 view.rim.startColor = view.rim.endColor = color;
                 view.inner.startColor = view.inner.endColor = AriaPalette.Alpha(color, .55f);
@@ -196,7 +201,7 @@ namespace AriaSymphony
                 view.halo.transform.localScale = Vector3.one * (1.25f - near * .18f);
                 view.stem.startColor = AriaPalette.Alpha(color, .45f);
                 view.stem.endColor = AriaPalette.Alpha(color, 0);
-                view.label.text = note.IsSpace ? "SPASI" : "";
+                view.label.text = note.IsHold ? (holding ? "TAHAN  " + Mathf.Max(0, note.EndTime - (float)songTime).ToString("0.0") + "s" : "TAHAN SPASI") : note.IsSpace ? "SPASI" : "";
                 view.label.color = color;
                 view.label.gameObject.SetActive(note.IsSpace);
                 view.label.transform.rotation = flightCamera.transform.rotation;
@@ -212,6 +217,27 @@ namespace AriaSymphony
                     view.glyph.sharedMesh = musicGlyphs[note.type];
                     glyphProperties.SetColor("_BaseColor", color);
                     view.glyphRenderer.SetPropertyBlock(glyphProperties);
+                }
+                if (view.kind != note.type && !note.IsSpace)
+                    for (int point = 0; point < 48; point++)
+                    {
+                        var shapePoint = NoteGlyph.OutlinePoint(note.type, point);
+                        view.rim.SetPosition(point, shapePoint * .66f);
+                        view.inner.SetPosition(point, shapePoint * .49f);
+                        view.halo.SetPosition(point, shapePoint * .80f);
+                    }
+                view.holdBody.SetActive(note.IsHold);
+                view.holdTail.gameObject.SetActive(note.IsHold);
+                if (note.IsHold)
+                {
+                    float length = Mathf.Max(.02f, (note.EndTime - (float)songTime) * visualSpeed - (float)distanceInTime * visualSpeed);
+                    var v = view.holdVertices;
+                    v[0] = new Vector3(-5, 0, 0); v[1] = new Vector3(5, 0, 0);
+                    float bend = Center(z + length) - Center(z);
+                    v[2] = new Vector3(-5 + bend, 0, length); v[3] = new Vector3(5 + bend, 0, length);
+                    view.holdRibbon.vertices = v; view.holdRibbon.RecalculateBounds();
+                    view.holdTail.SetPosition(0, v[2]); view.holdTail.SetPosition(1, v[3]);
+                    view.holdTail.startColor = view.holdTail.endColor = AriaPalette.NoteYellow;
                 }
                 view.kind = note.type;
                 if (note.IsSpace)
@@ -473,6 +499,13 @@ namespace AriaSymphony
             barGlow.positionCount = 2;
             barGlow.SetPositions(new[] { new Vector3(-5, 0, 0), new Vector3(5, 0, 0) });
             barGlow.gameObject.SetActive(false);
+            var ribbon = MeshFrom(new Vector3[4], new[] { 0, 2, 1, 1, 2, 3 });
+            ribbon.MarkDynamic();
+            ribbon.colors = new[] { AriaPalette.Alpha(AriaPalette.NoteYellow, .22f), AriaPalette.Alpha(AriaPalette.NoteYellow, .22f), AriaPalette.Alpha(AriaPalette.NoteYellow, .08f), AriaPalette.Alpha(AriaPalette.NoteYellow, .08f) };
+            var holdBody = MeshObject("HoldRibbon", ribbon, materials[4], root.transform);
+            holdBody.SetActive(false);
+            var holdTail = Line("HoldTail", root.transform, materials[4], .11f);
+            holdTail.positionCount = 2; holdTail.gameObject.SetActive(false);
             var glyph = MeshObject("MusicGlyph", musicGlyphs[0], materials[4], root.transform);
             glyph.transform.localScale = Vector3.one * 1.02f;
             var labelObject = new GameObject("InputLabel");
@@ -486,7 +519,7 @@ namespace AriaSymphony
             label.text = "";
             root.SetActive(false);
             return new NoteView { root = root, rim = outer, inner = inner, label = label, arrow=arrow, halo=halo, stem=stem,
-                barGlow=barGlow, glyph=glyph.GetComponent<MeshFilter>(), glyphRenderer=glyph.GetComponent<MeshRenderer>() };
+                barGlow=barGlow, holdRibbon=ribbon, holdBody=holdBody, holdTail=holdTail, glyph=glyph.GetComponent<MeshFilter>(), glyphRenderer=glyph.GetComponent<MeshRenderer>() };
         }
 
         Mesh MeshFrom(Vector3[] vertices, int[] triangles)

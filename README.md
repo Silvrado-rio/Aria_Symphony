@@ -2,13 +2,13 @@
 
 Game ritme penerbangan untuk Windows yang dibuat dengan Unity 6000.6.11f1 dan Universal Render Pipeline. Pilih satu pilot, arahkan pesawat ke posisi not, lalu tekan tombol yang sesuai ketika not mencapai lingkaran timing di depan pesawat. Musik tetap pada tempo aslinya ketika kecepatan penerbangan meningkat.
 
-![Gameplay Aria Symphony](Docs/Screenshots/FollowingTarget.png)
+![Gameplay Aria Symphony](Docs/Screenshots/OrbitalDashboard.png)
 
 ## Menjalankan di Unity
 
 1. Buka proyek ini melalui Unity Hub menggunakan Unity 6000.6.11f1.
 2. Buka `Assets/Scenes/AriaSymphony.unity`.
-3. Tekan Play, pilih pilot serta Normal atau Hard, kemudian klik **Mulai Terbang**.
+3. Tekan Play, pilih piringan lagu, pilih Normal atau Hard, lalu pilih pilot melalui **Pilih Pilot**. Klik **Mulai Terbang**.
 4. Gunakan tampilan Game berasio 16:9. Antarmuka juga menyesuaikan ukuran lain tanpa memotong area menu.
 
 ## Kontrol
@@ -19,32 +19,34 @@ Game ritme penerbangan untuk Windows yang dibuat dengan Unity 6000.6.11f1 dan Un
 | D / panah kanan | Ambil not panah kanan dan pindah ke kanan; tetap dapat dipakai untuk perpindahan bebas |
 | J | Ambil not hijau |
 | K | Ambil not biru |
-| Spasi | Ambil garis kuning dari jalur kiri, tengah, atau kanan; satu kali tekan |
+| Spasi | Garis pendek: tekan sekali. Pita panjang: tekan saat kepalanya tiba lalu tahan sampai ekornya lewat, dari jalur mana pun |
 | Escape | Jeda / lanjutkan |
 
 Mulai di jalur tengah selama 20 detik pertama. Ketika not panah kuning mencapai pesawat, tekan A atau D sesuai arahnya. Pesawat berpindah, kemudian not J/K berikutnya berada di jalur tersebut sampai pergantian berikutnya. Panah ditampilkan di jalur asal dan tetap mendapat penilaian timing, skor, combo, serta energi. J/K tidak mengambil not panah.
 
 Perpindahan bebas tetap tersedia. Chart hanya meminta perpindahan tanpa panah pada sebagian kecil bagian. Pada permainan manual, pesawat perlu berada dekat posisi not J/K. Penekanan tombol tambahan yang tidak mengenai not tidak memberikan poin. Selama Auto-note, pemain boleh tetap menggerakkan pesawat dan menekan tombol tanpa penilaian ganda. Panah yang diambil otomatis tidak memindahkan pesawat; pemain tetap memakai A/D untuk mengarahkannya.
 
-J memakai lingkaran hijau dengan ikon not musik tunggal; K memakai lingkaran biru dengan ikon not musik ganda. Not Spasi berupa satu garis kuning yang membentang di ketiga jalur. J/K dan A/D tidak mengambil not Spasi; Spasi tidak mengambil not J/K. Petunjuk kiri menampilkan A, D, Spasi; petunjuk kanan menampilkan Spasi, J, K. Kedua gambar Spasi merupakan petunjuk untuk tombol yang sama, bukan dua not berbeda.
+J memakai not tegak berbentuk pick hijau dengan ujung ke bawah; K memakai pick biru dengan ujung ke atas. Keduanya memiliki ikon musik. Not Spasi berupa satu garis kuning yang membentang di ketiga jalur. J/K dan A/D tidak mengambil not Spasi; Spasi tidak mengambil not J/K. Petunjuk besar tersusun vertikal: kiri A/J/Spasi, kanan D/K/Spasi. Kedua gambar Spasi merupakan petunjuk untuk tombol yang sama, bukan dua not berbeda.
 
 ## Menjalankan build Windows
 
 Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
-Paket Windows dengan lingkaran timing, ikon not musik, dan not Spasi tersedia di `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+Paket Windows terbaru dengan menu piringan, pick tegak, Spasi tahan, dan chart berfrasa tersedia di `Builds/AriaSymphony-Windows-OrbitalMenu-Holds-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
 
 ## Tampilan dan efek gameplay
 
 - Pesawat keramik dengan sayap berdimensi, rumah mesin, aileron bergerak, kemiringan saat berpindah, dan jejak ion berpartikel.
 - Lintasan bercahaya dengan panel, beacon, gerbang orbital, nebula, serta planet bertekstur prosedural dan atmosfer.
-- Satu lingkaran putih mendatar di bawah-depan pesawat selalu mengikuti pergeserannya. Kamera lebih tinggi agar lingkaran terlihat melewati hidung pesawat. Semua jenis not mencapai ketinggian dan pusat lingkaran pada waktu ketukan, termasuk saat kecepatan berubah; garis Spasi melintasi pusat yang sama.
+- Satu lingkaran putih mendatar di bawah-depan pesawat selalu mengikuti pergeserannya. Kamera lebih tinggi agar lingkaran terlihat melewati hidung pesawat. Not tegak tiba di atas bidang lingkaran pada waktu ketukan, termasuk saat kecepatan berubah; garis Spasi berada mendatar dan melintasi pusat lingkaran yang sama.
 - Not J/K lebih besar, memiliki ikon musik, halo pendekatan dan jejak cahaya. Lingkaran tetap di lintasan dan garis putih melintang sudah dihapus. Garis Spasi dinilai sekali dan memberi percikan di depan posisi pesawat.
 - Perfect/Good/Hit memunculkan percikan berwarna; Miss memakai percikan dan warna rose di tepi layar. Efek hit tidak menambah lingkaran lain pada patokan timing.
 - Auto-note memakai orbit cyan, jejak mesin lebih panjang, efek kecepatan di tepi layar, dan zoom kamera. Judgment Up memakai orbit violet; Rhythm Assist memakai orbit mint yang lebih tenang; Encore memberi ledakan violet dan pengumuman ketika menyelamatkan not.
 - HUD menampilkan pengumuman skill, milestone setiap 25 combo, animasi combo, waktu lagu, transisi layar, dan animasi skor pada hasil akhir.
 
-Efek mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan kontrol mempertahankan seluruh waktu ketukan, jalur, jumlah not, skor, dan parameter skill; sebagian not J/K menjadi not Spasi. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
+Dashboard memakai piringan berputar dengan sampul yang diberikan pengguna. Detail lagu menampilkan kesulitan, jumlah not, serta rekor lokal; pemilihan pilot memakai empat kartu. Pause menampilkan detail lagu, waktu, serta pilot dan skill, dengan tombol kembali, ulang, dan lanjutkan.
+
+Efek dan Spasi tahan mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan terbaru mengurangi kepadatan chart dan menambahkan pasangan not setengah ketukan; tempo audio, aturan skor, dan parameter skill tetap. Detail terbaru ada di `Docs/OrbitalMenuHolds.md`. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
 
 ## Pilot dan skill
 
@@ -77,12 +79,13 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 ## Lagu dan chart
 
 - Lagu: **With Glory I Shall Fall**, file MP3 yang diberikan pengguna, durasi sekitar 3 menit 53 detik.
-- Normal: 363 not, termasuk 14 panah dan 33 garis Spasi; jalur bertahan sekitar 13 detik per bagian dan hanya ada 2 pergantian tanpa panah.
-- Hard: 577 not, termasuk 19 panah dan 70 garis Spasi; jalur bertahan sekitar 10 detik per bagian dan hanya ada 2 pergantian tanpa panah.
+- Normal: 120 not, termasuk 14 panah dan 18 Spasi (9 tekan, 9 tahan); frasa lebih renggang dengan jeda lebih panjang. Jalur bertahan sekitar 13 detik per bagian, dengan 2 pergantian tanpa panah.
+- Hard: 305 not, termasuk 19 panah dan 44 Spasi (22 tekan, 22 tahan); kepadatan mendekati Normal lama, dengan jeda lebih pendek dan lebih banyak pasangan not setengah ketukan. Jalur bertahan sekitar 10 detik per bagian, dengan 2 pergantian tanpa panah.
 - Keduanya dimulai di tengah selama 20 detik. Rute berulang: tengah, kiri, tengah, kanan, tengah. Pergantian mengikuti not yang tersedia setelah durasi bagian terlewati.
 - Data chart: `Assets/Aria/Resources/Charts/Normal.json` dan `Hard.json`.
+- `duration` pada Spasi: tidak ada/0 = tekan biasa; positif = tahan selama durasi tersebut. Satu tahan dinilai sekali saat ekor selesai berdasarkan timing awal; toleransi lepas ekor 100 ms. Lepas lebih awal menghasilkan Miss, dengan interaksi skill yang sama. Auto-note yang mengambil kepala tahan mempertahankannya sampai ekor, termasuk jika boost berakhir di tengah.
 - Nilai `type`: 0 = J, 1 = K, 2 = panah kiri/A, 3 = panah kanan/D, 4 = Spasi. `lane` pada panah adalah jalur tujuan; gambar panah muncul pada jalur asal. Pada Spasi, `lane` hanya menyimpan rute chart; input berlaku dari semua jalur dan garis ditampilkan penuh di tengah lintasan.
-- Chart awal menggunakan estimasi pola ketukan rekaman, penyelarasan ke onset audio, dan pola jalur yang ditentukan. Ini bukan transkripsi atau chart final yang sudah diperiksa secara musikal pada setiap not.
+- Chart menggunakan estimasi pola ketukan rekaman dan onset audio, lalu disusun ke frasa 16 ketukan dengan jeda dan aksen setengah ketukan oleh `Tools/arrange_phrases.py`. Ini bukan transkripsi atau chart final yang sudah diperiksa secara musikal pada setiap not.
 - Grid awal: 106,667 ketukan per menit, offset 0,253 detik. Angka ini adalah pilihan grid prototipe; estimasi analisis juga menemukan kandidat terkait sekitar 160 BPM.
 - Profil kecepatan dan kapasitas energi disimpan bersama setiap chart sehingga lagu lain dapat memiliki pengaturan berbeda.
 - Jendela awal: Perfect 55 ms, Good 115 ms, Hit 180 ms. Rhythm Assist mempertahankan Perfect 55 ms dan memperlebar Good menjadi 155 ms serta Hit menjadi 270 ms. Semua nilai merupakan titik awal playtest.
@@ -98,7 +101,8 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 | `Assets/Aria/Scripts/FlightWorld.cs` | Pesawat, lintasan, tampilan not, lingkungan, dan kamera |
 | `Assets/Aria/Scripts/FlightEffects.cs` | Partikel hit, jejak mesin, dan orbit skill dengan jumlah objek tetap |
 | `Assets/Aria/Scripts/FlightScreenEffects.cs` | Warna dan efek kecepatan di tepi layar |
-| `Assets/Aria/Scripts/FlightUI.cs` | Menu, HUD, pemilihan pilot, jeda, hasil, serta volume musik/efek |
+| `Assets/Aria/Scripts/FlightUI.cs` dan `FlightMenus.cs` | Dashboard, detail lagu, kartu pilot, HUD, pause, hasil dan audio |
+| `Assets/Aria/Scripts/OrbitalGraphic.cs` | Geometri piringan, sampul melingkar dan latar orbital |
 | `Assets/Aria/Scripts/NoteGlyph.cs` dan `NoteControlIcon.cs` | Geometri ikon yang konsisten antara not dan petunjuk kontrol |
 | `Assets/Aria/Shaders` | Shader lintasan, sinyal neon, dan langit |
 | `AgentScripts/BuildAria.cs` | Membuat ulang scene, material, pengaturan audio, dan referensi UI melalui Editor |
@@ -120,7 +124,7 @@ unity command script run --caller plugin --skill unity-pipeline --project-path "
 py -3.13 Tools/verify_charts.py
 ```
 
-42 pemeriksaan aturan meliputi batas rank, skor, reset kecepatan, boost, Encore, timing, not panah, Spasi, dan pencegahan penilaian ganda. Pemeriksaan chart terpisah memeriksa intro tengah, jarak pergantian jalur, arah tujuan, proporsi perpindahan dengan panah, serta keberadaan not Spasi. Laporan pengujian awal ada di `Docs/Validation.md`; pemeriksaan kontrol ada di `Docs/NoteControls.md`, dan koreksi kamera/lingkaran ada di `Docs/FollowingTarget.md`.
+42 pemeriksaan aturan meliputi batas rank, skor, reset kecepatan, boost, Encore, timing, not panah, Spasi, dan pencegahan penilaian ganda. Pemeriksaan chart terpisah memeriksa intro tengah, jarak pergantian jalur, arah tujuan, proporsi perpindahan dengan panah, serta keberadaan not Spasi. Laporan pengujian awal ada di `Docs/Validation.md`; pemeriksaan kontrol ada di `Docs/NoteControls.md`, koreksi kamera/lingkaran ada di `Docs/FollowingTarget.md`, serta menu/tahan/chart terbaru ada di `Docs/OrbitalMenuHolds.md`.
 
 ## Aset dan sumber
 

@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import wave
+from arrange_phrases import arrange_phrases
 import numpy as np
 from scipy.signal import find_peaks
 
@@ -72,6 +73,8 @@ for difficulty in ['Normal','Hard']:
            'bpm':round(bpm,6),'offset':round(offset,4),'duration':round(duration,6),
            'startSpeed':17 if hard else 14,'maxSpeed':30 if hard else 25,'boostMultiplier':1.32,
            'notesToMaxSpeed':14 if hard else 10,'energyCapacity':28 if hard else 20,'notes':notes}
+    chart=arrange_phrases(chart)
+    notes=chart['notes']
     assert all(notes[i]['time']<notes[i+1]['time'] for i in range(len(notes)-1))
     (output/f'{difficulty}.json').write_text(json.dumps(chart,indent=2),encoding='utf-8')
     assert all(n['lane']==1 and n['type'] in (0,1,4) for n in notes if n['time']<20)
