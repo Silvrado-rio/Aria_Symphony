@@ -26,12 +26,19 @@ namespace AriaSymphony
             Color tint = Color.Lerp(NoteGlyph.Tint(Kind), AriaPalette.Ink, flash * .6f);
             if (Kind != 4)
             {
+                int face = mesh.currentVertCount;
+                var shade = new Color(.025f,.035f,.09f,.92f);
+                mesh.AddVert(center,shade,Vector2.zero);
+                for(int i=0;i<=48;i++)
+                {
+                    mesh.AddVert(center+(Vector2)NoteGlyph.OutlinePoint(Kind,i)*size*.92f,shade,Vector2.zero);
+                    if(i>0)mesh.AddTriangle(face,face+i,face+i+1);
+                }
                 for (int i = 0; i < 48; i++)
                 {
-                    float a = i * Mathf.PI * 2 / 48, b = (i + 1) * Mathf.PI * 2 / 48;
                     int first = mesh.currentVertCount;
-                    Vector2 pa = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * size;
-                    Vector2 pb = new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * size;
+                    Vector2 pa = (Vector2)NoteGlyph.OutlinePoint(Kind, i) * size * .92f;
+                    Vector2 pb = (Vector2)NoteGlyph.OutlinePoint(Kind, i + 1) * size * .92f;
                     mesh.AddVert(center + pa, tint, Vector2.zero);
                     mesh.AddVert(center + pb, tint, Vector2.zero);
                     mesh.AddVert(center + pb * .88f, tint, Vector2.zero);

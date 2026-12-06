@@ -1,0 +1,17 @@
+{
+    "skill": "AutoNote",
+    "difficulty": "Normal",
+    "rank": "A",
+    "notes": 120,
+    "resolved": 120,
+    "score": 11900,
+    "perfect": 119,
+    "good": 0,
+    "hit": 0,
+    "miss": 1,
+    "manualArrows": 11,
+    "maxCombo": 114,
+    "sawBoost": true,
+    "sawReturnToManual": true,
+    "wallSeconds": 233.92184840000004
+}

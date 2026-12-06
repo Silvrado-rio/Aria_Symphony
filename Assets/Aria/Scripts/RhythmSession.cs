@@ -12,6 +12,9 @@ namespace AriaSymphony
         public float time;
         public int lane;
         public int type;
+        public float duration;
+        public bool IsHold => IsSpace && duration > 0;
+        public float EndTime => time + duration;
         // 0 = J, 1 = K, 2 = A/left, 3 = D/right, 4 = Space (all lanes).
         public bool IsDirection => type == 2 || type == 3;
         public bool IsSpace => type == 4;
@@ -43,7 +46,7 @@ namespace AriaSymphony
             float previous = -1;
             foreach (var note in notes)
             {
-                if (note.time < previous || note.time < 0 || note.time >= duration || note.lane < 0 || note.lane > 2 || note.type < 0 || note.type > 4 || note.DisplayLane < 0 || note.DisplayLane > 2)
+                if (note.time < previous || note.time < 0 || note.time >= duration || note.lane < 0 || note.lane > 2 || note.type < 0 || note.type > 4 || note.DisplayLane < 0 || note.DisplayLane > 2 || float.IsNaN(note.time) || float.IsInfinity(note.time) || float.IsNaN(note.duration) || float.IsInfinity(note.duration) || note.duration < 0 || (note.duration > 0 && (!note.IsSpace || note.EndTime >= duration)))
                     throw new ArgumentException("Urutan, posisi, jenis, atau waktu not tidak valid.");
                 previous = note.time;
             }
@@ -64,6 +67,9 @@ namespace AriaSymphony
         public int Goods { get; private set; }
         public int Perfects { get; private set; }
         public int Resolved => Misses + Hits + Goods + Perfects;
+        public int HoldingIndex { get; private set; } = -1;
+        public bool HoldAutomatic { get; private set; }
+        Judgement holdGrade;
         public int Energy { get; private set; }
         public int SpeedProgress { get; private set; }
         public int ConsecutiveMisses { get; private set; }
@@ -95,6 +101,31 @@ namespace AriaSymphony
         {
             double distance = Math.Abs(error);
             return distance <= PerfectWindow ? Judgement.Perfect : distance <= GoodWindow ? Judgement.Good : distance <= HitWindow ? Judgement.Hit : Judgement.Miss;
+        }
+
+        public bool BeginHold(int index, double time, bool automatic = false)
+        {
+            if (HoldingIndex >= 0 || index < 0 || index >= Results.Length || Results[index] != Judgement.Pending || !Chart.notes[index].IsHold) return false;
+            var grade = automatic ? Judgement.Perfect : JudgeTiming(time - Chart.notes[index].time);
+            if (grade == Judgement.Miss) return false;
+            HoldingIndex = index;
+            HoldAutomatic = automatic;
+            holdGrade = grade;
+            return true;
+        }
+
+        // One hold is one scored note. A pause never advances this supplied song clock.
+        public bool PollHold(double time, bool held, out int index, out Judgement grade)
+        {
+            index = HoldingIndex;
+            grade = Judgement.Pending;
+            if (index < 0) return false;
+            double end = Chart.notes[index].EndTime;
+            if (time < end && (held || HoldAutomatic)) return false;
+            grade = time >= end - .10 ? holdGrade : Judgement.Miss;
+            HoldingIndex = -1;
+            HoldAutomatic = false;
+            return true;
         }
 
         public bool Resolve(int index, Judgement raw, double time)

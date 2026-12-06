@@ -1,0 +1,113 @@
+{
+  "baseCommit": "dd92760",
+  "unity": "6000.6.11f1",
+  "checks": {
+    "VerifyFollowingTarget-Run": "32 following-target checks passed: attached flat circle, camera framing in all lanes/boost states, five note types and no static markers.",
+    "VerifyHoldKeyboard-Rotation": "Dashboard record rotated 4.87 degrees in 450 ms.",
+    "VerifyHoldKeyboard-Run": "5 Input System keyboard-state checks passed through real player frames (virtual device, not native physical play).",
+    "VerifyLocalRecords-Run": "3 local-record checks passed: SSS, independent best rank/score, weighted accuracy. Previous player records restored.",
+    "VerifyMenuHolds-Rules": "17 hold rule checks passed.",
+    "VerifyMenuHolds-Runtime": "40 menu/hold runtime checks passed, including all lanes, early release, pause and both charts with all four skills.",
+    "VerifyNoteControls-Run": "19 note-control checks passed: Space in all lanes, wrong keys, duplicate taps, no steering, Auto-note, Encore, legends and target plane.",
+    "VerifyRhythmRules-Run": "42 deterministic gameplay checks passed",
+    "VerifyVisualPolish-CheckEffects": "9 effect checks passed: fixed object/system count, score isolation, bounded sparks, expiry, no extra hit rings, clean restart and aura reset.",
+    "VerifyVisualPolish-CheckPause": "Pause/resume passed: song clock, aircraft and particles freeze and resume together."
+  },
+  "charts": [
+    {
+      "chart": "Hard",
+      "notes": 305,
+      "holds": 22,
+      "restGapsAtLeast1_5s": 26,
+      "longestRestSeconds": 3.3957,
+      "addedHalfBeatAccents": 20,
+      "retainedTimesAndLanesVerified": true
+    },
+    {
+      "chart": "Normal",
+      "notes": 120,
+      "holds": 9,
+      "restGapsAtLeast1_5s": 36,
+      "longestRestSeconds": 5.6425,
+      "addedHalfBeatAccents": 3,
+      "retainedTimesAndLanesVerified": true
+    }
+  ],
+  "console": {
+    "sampledUtc": "2026-12-06T09:29:12.8015679Z",
+    "ageMs": 168,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "consoleLogs": 0,
+    "seeded": true
+  },
+  "realTimePlaythroughs": [
+    {
+      "skill": "AutoNote",
+      "difficulty": "Normal",
+      "rank": "A",
+      "notes": 120,
+      "resolved": 120,
+      "score": 11900,
+      "perfect": 119,
+      "good": 0,
+      "hit": 0,
+      "miss": 1,
+      "manualArrows": 11,
+      "maxCombo": 114,
+      "sawBoost": true,
+      "sawReturnToManual": true,
+      "wallSeconds": 233.92184840000004
+    },
+    {
+      "skill": "JudgmentUp",
+      "difficulty": "Hard",
+      "rank": "EX",
+      "notes": 305,
+      "resolved": 305,
+      "score": 30500,
+      "perfect": 305,
+      "good": 0,
+      "hit": 0,
+      "miss": 0,
+      "manualArrows": 19,
+      "maxCombo": 305,
+      "sawBoost": true,
+      "sawReturnToManual": true,
+      "wallSeconds": 233.94287899999995
+    }
+  ],
+  "limits": [
+    "Full-song runs use ordinary movement/note methods driven by an Editor callback, not human performance.",
+    "Virtual keyboard check exercises Input System events through actual player frames, not a native physical keyboard.",
+    "Staged screenshots are layout evidence.",
+    "Normal automated run had one J Miss at 218.503 s; no cause was established. All 120 notes resolved; the independent synthetic driver passed all four skills on both charts."
+  ],
+  "windowsBuild": {
+    "buildId": "build_fd1d68aca7a8",
+    "result": "Succeeded",
+    "platform": "StandaloneWindows64",
+    "totalErrors": 0,
+    "totalWarnings": 498,
+    "buildTimeMs": 69954,
+    "totalSizeBytes": 143822483,
+    "path": "Builds/AriaSymphony/AriaSymphony.exe"
+  },
+  "nativeStartup": {
+    "alive": true,
+    "responding": true,
+    "gameplayExceptions": 0,
+    "existingDiagnostic": "D3D12 info queue 0x80004002 followed by normal renderer initialization",
+    "scope": "Graphics-enabled hidden native startup, no native physical-keyboard playthrough"
+  },
+  "package": {
+    "path": "Builds/AriaSymphony-Windows-OrbitalMenu-Holds-2026-12-06.zip",
+    "entries": 203,
+    "sizeBytes": 59415039,
+    "filesComparedToCurrentBuild": true
+  },
+  "warnings": "Existing AI Inference compute-shader warnings and TMP font-importer metadata warning; no package update or warning suppression.",
+  "status": "Ready for user playtest; native physical keyboard and subjective musical balance remain unverified."
+}

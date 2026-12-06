@@ -5,6 +5,20 @@ import json
 root=Path(__file__).resolve().parents[1]
 for path in sorted((root/'Assets/Aria/Resources/Charts').glob('*.json')):
     chart=json.loads(path.read_text(encoding='utf-8'))
+    notes=chart["notes"]
+    assert all(a["time"]<b["time"] for a,b in zip(notes,notes[1:])), "Note times must increase"
+    hold_end=-10
+    for note in notes:
+        duration=note.get("duration",0)
+        assert duration>=0 and (not duration or note["type"]==4), "Only Space may have duration"
+        assert note["time"]+duration<chart["duration"], "Hold extends past song"
+        if note["type"]==4:
+            assert note["time"]>hold_end+.3, "Space press overlaps previous hold"
+            if duration:hold_end=note["time"]+duration
+    gaps=[b["time"]-a["time"]-a.get("duration",0) for a,b in zip(notes,notes[1:])]
+    assert sum(gap>=1.5 for gap in gaps)>=15, "Missing breathing gaps"
+    assert any(.24<gap<.33 for gap in gaps), "Missing half-beat accent pairs"
+    assert sum(n.get("duration",0)>0 for n in notes)>0, "Missing hold notes"
     lane=1
     arrows=free=0
     transitions=[]

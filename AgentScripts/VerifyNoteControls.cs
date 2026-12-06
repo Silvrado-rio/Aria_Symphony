@@ -17,8 +17,8 @@ public static class VerifyNoteControls
         var game = UnityEngine.Object.FindAnyObjectByType<FlightGame>();
         if (game == null) throw new InvalidOperationException("Open Assets/Scenes/AriaSymphony.unity before running the check.");
         game.ShowMenu(); game.SelectDifficulty(0); game.SelectCharacter(pilot); game.StartRun();
-        int index = Array.FindIndex(game.CurrentChart.notes, minimumIndex, note => note.IsSpace);
-        for (int i = 0; i < index; i++) game.Session.Resolve(i, Judgement.Perfect, game.CurrentChart.notes[i].time);
+        int index = Array.FindIndex(game.CurrentChart.notes, minimumIndex, note => note.IsSpace && !note.IsHold);
+        for (int i = 0; i < index; i++) game.Session.Resolve(i, Judgement.Perfect, pilot==0 ? game.CurrentChart.notes[index].time-.5 : game.CurrentChart.notes[i].time);
         while (game.Lane != lane) game.Move(lane > game.Lane ? 1 : -1);
         var world = UnityEngine.Object.FindAnyObjectByType<FlightWorld>();
         for (int i = 0; i < 30; i++) world.Render(1f/60, game.CurrentChart.startSpeed, lane, false, 0);
