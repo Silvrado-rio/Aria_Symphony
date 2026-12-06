@@ -52,6 +52,7 @@ for difficulty in ['Normal','Hard']:
         near=onsets[abs(onsets-t)<.032]
         if len(near): t=float(near[np.argmin(abs(near-t))])
         kind=0 if counter<8 else ((counter//2+counter//8)%2 if not hard else counter%2)
+        previous_lane=lane
         if t>=next_transition:
             destination=route[transition%len(route)]
             transition+=1
@@ -62,14 +63,16 @@ for difficulty in ['Normal','Hard']:
                 arrows+=1
             lane=destination
             next_transition=float(t)+block_seconds
+        if kind in (0,1) and counter>=8 and counter%8==7 and lane==previous_lane:
+            kind=4
         notes.append({'time':round(float(t),4),'lane':lane,'type':kind})
         counter+=1
     chart={'title':'With Glory I Shall Fall','artist':'Wuthering Waves','difficulty':difficulty,
-           'provenance':'Prototype: estimated pulse/onsets; first 20 seconds centered; long lane blocks led by A/D arrows; rare free lane changes. Not a verified transcription.',
+           'provenance':'Prototype: estimated pulse/onsets; first 20 seconds centered; long lane blocks led by A/D arrows; rare free lane changes. Space bars replace selected regular notes without changing their timing. Not a verified transcription.',
            'bpm':round(bpm,6),'offset':round(offset,4),'duration':round(duration,6),
            'startSpeed':17 if hard else 14,'maxSpeed':30 if hard else 25,'boostMultiplier':1.32,
            'notesToMaxSpeed':14 if hard else 10,'energyCapacity':28 if hard else 20,'notes':notes}
     assert all(notes[i]['time']<notes[i+1]['time'] for i in range(len(notes)-1))
     (output/f'{difficulty}.json').write_text(json.dumps(chart,indent=2),encoding='utf-8')
-    assert all(n['lane']==1 and n['type']<2 for n in notes if n['time']<20)
+    assert all(n['lane']==1 and n['type'] in (0,1,4) for n in notes if n['time']<20)
     print(f'{difficulty}: {len(notes)} notes; {arrows} arrows; {free_transitions} free transitions; blocks {block_seconds:.0f}s; centered intro 20s')

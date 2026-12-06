@@ -1,0 +1,17 @@
+{
+    "skill": "RhythmAssist",
+    "difficulty": "Normal",
+    "rank": "A",
+    "notes": 363,
+    "resolved": 363,
+    "score": 36110,
+    "perfect": 360,
+    "good": 1,
+    "hit": 1,
+    "miss": 1,
+    "manualArrows": 14,
+    "maxCombo": 189,
+    "sawBoost": false,
+    "sawReturnToManual": false,
+    "wallSeconds": 324.34559320000017
+}

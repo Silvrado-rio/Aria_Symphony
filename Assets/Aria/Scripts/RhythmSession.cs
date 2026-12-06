@@ -12,10 +12,11 @@ namespace AriaSymphony
         public float time;
         public int lane;
         public int type;
-        // 0 = J, 1 = K, 2 = A/left, 3 = D/right. Arrow lane is its destination.
+        // 0 = J, 1 = K, 2 = A/left, 3 = D/right, 4 = Space (all lanes).
         public bool IsDirection => type == 2 || type == 3;
+        public bool IsSpace => type == 4;
         public int Direction => type == 2 ? -1 : type == 3 ? 1 : 0;
-        public int DisplayLane => IsDirection ? lane - Direction : lane;
+        public int DisplayLane => IsSpace ? 1 : IsDirection ? lane - Direction : lane;
     }
 
     [Serializable]
@@ -42,7 +43,7 @@ namespace AriaSymphony
             float previous = -1;
             foreach (var note in notes)
             {
-                if (note.time < previous || note.time < 0 || note.time >= duration || note.lane < 0 || note.lane > 2 || note.type < 0 || note.type > 3 || note.DisplayLane < 0 || note.DisplayLane > 2)
+                if (note.time < previous || note.time < 0 || note.time >= duration || note.lane < 0 || note.lane > 2 || note.type < 0 || note.type > 4 || note.DisplayLane < 0 || note.DisplayLane > 2)
                     throw new ArgumentException("Urutan, posisi, jenis, atau waktu not tidak valid.");
                 previous = note.time;
             }

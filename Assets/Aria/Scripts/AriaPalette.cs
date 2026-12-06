@@ -16,6 +16,9 @@ namespace AriaSymphony
         public static readonly Color Ink = Hex("E9F4FF");
         public static readonly Color Muted = Hex("93A9C6");
         public static readonly Color Rose = Hex("FF86A6");
+        public static readonly Color NoteGreen = Hex("62EDA7");
+        public static readonly Color NoteBlue = Hex("69AEFF");
+        public static readonly Color NoteYellow = Hex("FFD665");
         static Color Hex(string value) { ColorUtility.TryParseHtmlString("#" + value, out var color); return color; }
         public static Color Alpha(Color color, float alpha) { color.a = alpha; return color; }
     }

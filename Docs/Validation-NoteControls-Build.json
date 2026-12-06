@@ -1,0 +1,15 @@
+{
+  "buildId": "build_0f17b19bfd85",
+  "result": "Succeeded",
+  "platform": "StandaloneWindows64",
+  "outputPath": "C:/UnityProjects/Aria Symphony/Builds/AriaSymphony/AriaSymphony.exe",
+  "totalSizeBytes": 143493763,
+  "buildTimeMs": 94145,
+  "totalWarnings": 498,
+  "totalErrors": 0,
+  "buildStartedAt": "2026-12-06T06:22:05.1776241Z",
+  "buildEndedAt": "2026-12-06T06:23:39.3230417Z",
+  "nativeStartup": "Final Windows player stayed alive and responsive with graphics enabled. No gameplay exception detected; existing D3D12 info-queue diagnostic 0x80004002 present. Startup check only.",
+  "archivePath": "Builds/AriaSymphony-Windows-NoteControls-2026-12-06.zip",
+  "archiveBytes": 59147434
+}

@@ -62,6 +62,7 @@ namespace AriaSymphony
         int finalScore;
         bool skillWasActive;
         bool encoreWasReady;
+        readonly System.Collections.Generic.List<NoteControlIcon> controlIcons = new System.Collections.Generic.List<NoteControlIcon>();
 
         public static readonly string[] SkillNames = { "AUTO-NOTE", "JUDGMENT UP", "RHYTHM ASSIST", "ENCORE" };
         public static readonly string[] PilotNames = { "ARIA", "KAEL", "LYRA", "NOVA" };
@@ -155,6 +156,7 @@ namespace AriaSymphony
 
         public void UpdateHud(RhythmSession session, double time, float duration, float delta)
         {
+            foreach (var icon in controlIcons) icon.Tick(delta);
             score.text = session.Score.ToString("N0");
             combo.text = session.Combo.ToString();
             if (session.Combo != lastCombo)
@@ -227,6 +229,11 @@ namespace AriaSymphony
             if (rescued) Toast("ENCORE", "NOT DISELAMATKAN", (int)SkillKind.Encore);
         }
 
+        public void ControlPressed(int type)
+        {
+            foreach (var icon in controlIcons) if (icon.Kind == type) icon.Pulse();
+        }
+
         public void ShowResults(RhythmSession session)
         {
             Show(FlightState.Results);
@@ -257,7 +264,7 @@ namespace AriaSymphony
         void BuildPresentation()
         {
             screenGroups = new[] { menu.AddComponent<CanvasGroup>(), hud.AddComponent<CanvasGroup>(), pause.AddComponent<CanvasGroup>(), results.AddComponent<CanvasGroup>() };
-            var edgeObject = new GameObject("FlightEdgeEffects", typeof(RectTransform));
+            var edgeObject = new GameObject("FlightEdgeEffects", typeof(RectTransform), typeof(CanvasRenderer));
             Place(edgeObject, hud.transform, 0, 0, 1600, 900);
             edgeObject.transform.SetAsFirstSibling();
             screenEffects = edgeObject.AddComponent<FlightScreenEffects>();
@@ -268,8 +275,8 @@ namespace AriaSymphony
             score.fontSize = 33;
             combo.fontSize = 68;
             combo.alignment = TextAlignmentOptions.Center;
-            judgement.fontSize = 38;
-            Place(judgement.gameObject, hud.transform, 590, 578, 420, 65);
+            judgement.fontSize = 34;
+            Place(judgement.gameObject, hud.transform, 1080, 630, 300, 60);
             songClock = Text(hud.transform, "00:00", 1155, 87, 240, 20, 11, AriaPalette.Muted);
             songClock.alignment = TextAlignmentOptions.Right;
             milestone = Text(hud.transform, "", 550, 250, 500, 38, 23, AriaPalette.Alpha(AriaPalette.Gold, 0), FontStyles.Bold);
@@ -284,6 +291,33 @@ namespace AriaSymphony
             toastDetail = Text(toastPanel.transform, "", 96, 53, 420, 22, 12, AriaPalette.Muted);
             Panel(results.transform, "ReportAccent", 80, 125, 160, 2, AriaPalette.Cyan);
             Panel(pause.transform, "PauseAccent", 730, 294, 140, 2, AriaPalette.Cyan);
+            foreach (var text in hud.GetComponentsInChildren<TextMeshProUGUI>(true))
+                if (text.text == "A  KIRI    KANAN  D" || text.text == "J   HIJAU" || text.text == "K   BIRU") text.gameObject.SetActive(false);
+            foreach (var text in menu.GetComponentsInChildren<TextMeshProUGUI>(true))
+                if (text.text.StartsWith("A / D") && text.text.Contains("not panah"))
+                {
+                    text.text = "A / D  panah & pindah    J  hijau    K  biru    SPASI  garis kuning    ESC  jeda";
+                    text.fontSize = 15;
+                }
+            ControlLegend(222, "ARAH", new[] { 2, 3, 4 }, new[] { "A", "D", "SPASI" });
+            ControlLegend(1080, "NOT", new[] { 4, 0, 1 }, new[] { "SPASI", "J", "K" });
+        }
+
+        void ControlLegend(float x, string title, int[] types, string[] keys)
+        {
+            var legend = Panel(hud.transform, "Controls" + title, x, 704, 300, 172, AriaPalette.Alpha(AriaPalette.Panel, .94f));
+            Text(legend.transform, title, 16, 12, 260, 18, 10, AriaPalette.Muted);
+            for (int i = 0; i < types.Length; i++)
+            {
+                var iconObject = new GameObject("ControlIcon" + keys[i], typeof(RectTransform), typeof(CanvasRenderer));
+                Place(iconObject, legend.transform, 20 + i * 96, 40, 68, 68);
+                var icon = iconObject.AddComponent<NoteControlIcon>();
+                icon.Configure(types[i]);
+                controlIcons.Add(icon);
+                var key = Panel(legend.transform, "Key" + keys[i], 21 + i * 96, 122, 66, 30, AriaPalette.Raised);
+                Panel(key.transform, "Accent", 0, 0, 66, 1, NoteGlyph.Tint(types[i]));
+                Text(key.transform, keys[i], 2, 3, 62, 25, keys[i] == "SPASI" ? 12 : 16, AriaPalette.Ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
+            }
         }
 
         // Called once by the scene builder. The resulting Canvas and references are saved.
@@ -330,7 +364,7 @@ namespace AriaSymphony
                 selectedBadges[i]=Text(parent,"TERPILIH",158,143,184,18,10,AriaPalette.Gold,FontStyles.Bold);
                 Text(parent,Descriptions[i],18,168,320,76,16,AriaPalette.Muted);
             }
-            Text(menu.transform,"A / D   not panah & pindah      J   not hijau      K   not biru      ESC   jeda",64,759,1110,32,17,AriaPalette.Muted);
+            Text(menu.transform,"A / D  panah & pindah    J  hijau    K  biru    SPASI  garis kuning    ESC  jeda",64,759,1110,32,15,AriaPalette.Muted);
             start = Button(menu.transform,"MULAI TERBANG   >",1200,790,336,65,AriaPalette.Cyan,AriaPalette.Space,22);
             Text(menu.transform,"MUSIK",64,814,90,22,13,AriaPalette.Muted);
             musicVolume = VolumeSlider(menu.transform,150,816,210);

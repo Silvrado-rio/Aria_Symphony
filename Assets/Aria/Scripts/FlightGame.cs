@@ -76,6 +76,7 @@ namespace AriaSymphony
                 if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) Move(1);
                 if (keyboard.jKey.wasPressedThisFrame) PressNote(0);
                 if (keyboard.kKey.wasPressedThisFrame) PressNote(1);
+                if (keyboard.spaceKey.wasPressedThisFrame) PressNote(4);
             }
             var notes = Session.Chart.notes;
             for (int i = 0; i < notes.Length; i++)
@@ -129,6 +130,7 @@ namespace AriaSymphony
         public void Move(int direction)
         {
             if (State != FlightState.Playing) return;
+            ui.ControlPressed(direction < 0 ? 2 : 3);
             double now = SongTime;
             int candidate = -1;
             double nearest = Session.HitWindow + .001;
@@ -153,7 +155,8 @@ namespace AriaSymphony
 
         public void PressNote(int type)
         {
-            if (State != FlightState.Playing || SongTime < 0 || type < 0 || type > 1) return;
+            if (State != FlightState.Playing || SongTime < 0 || (type != 0 && type != 1 && type != 4)) return;
+            ui.ControlPressed(type);
             double now = SongTime;
             if (Session.AutoActive(now))
             {
@@ -166,7 +169,8 @@ namespace AriaSymphony
             {
                 var note=CurrentChart.notes[i];
                 if (note.time > now + Session.HitWindow) break;
-                if (Session.Results[i] != Judgement.Pending || note.type != type || Math.Abs(world.LanePosition - note.lane) > .62f) continue;
+                if (Session.Results[i] != Judgement.Pending || note.type != type) continue;
+                if (!note.IsSpace && Math.Abs(world.LanePosition - note.lane) > .62f) continue;
                 double error = Math.Abs(note.time-now);
                 if (error <= nearest) { candidate=i; nearest=error; }
             }
@@ -179,7 +183,10 @@ namespace AriaSymphony
             var result=Session.Results[index];
             bool rescued = raw == Judgement.Miss && result == Judgement.Hit && Session.Skill == SkillKind.Encore;
             ui.Feedback(result, rescued);
-            world.Impact(CurrentChart.notes[index].DisplayLane,result, rescued);
+            var note = CurrentChart.notes[index];
+            if (note.IsSpace)
+                for (int hitLane = 0; hitLane < 3; hitLane++) world.Impact(hitLane, result, rescued);
+            else world.Impact(note.DisplayLane, result, rescued);
             if (result != Judgement.Miss) effects.PlayOneShot(tapSound,result==Judgement.Perfect?.45f:.28f);
         }
 
