@@ -11,7 +11,11 @@ namespace AriaSymphony
         [SerializeField] TextAsset hardChart;
         [SerializeField] FlightWorld world;
         [SerializeField] FlightUI ui;
-        SongChart[] charts;
+        FlightSong[] songs;
+        public int SelectedSong { get; private set; }
+        public int SongCount => songs.Length;
+        public FlightSong CurrentSong => songs[SelectedSong];
+        public FlightSong SongAt(int index) => songs[index];
         AudioSource music;
         AudioSource effects;
         AudioClip tapSound;
@@ -27,7 +31,7 @@ namespace AriaSymphony
         public RhythmSession Session { get; private set; }
         public int SelectedCharacter { get; private set; }
         public int SelectedDifficulty { get; private set; }
-        public SongChart CurrentChart => charts[SelectedDifficulty];
+        public SongChart CurrentChart => CurrentSong.Charts[SelectedDifficulty];
         public double SongTime => State == FlightState.Playing ? AudioSettings.dspTime - dspStart : stoppedTime;
         public float MusicVolume { get; private set; }
         public float EffectsVolume { get; private set; }
@@ -38,8 +42,10 @@ namespace AriaSymphony
         {
             if (song == null || normalChart == null || hardChart == null || world == null || ui == null)
                 throw new InvalidOperationException("Scene Aria Symphony belum lengkap. Jalankan scene builder.");
-            charts = new[] { JsonUtility.FromJson<SongChart>(normalChart.text), JsonUtility.FromJson<SongChart>(hardChart.text) };
-            foreach (var chart in charts) chart.Validate();
+            songs = new[] {
+                new FlightSong("WithGlory",song,Resources.Load<Texture2D>("Art/SongCover"),normalChart,hardChart),
+                LoadSong("DancingThroughFantasies"), LoadSong("TillDawn")
+            };
             MusicVolume = PlayerPrefs.GetFloat("Aria.MusicVolume", .65f);
             EffectsVolume = PlayerPrefs.GetFloat("Aria.EffectsVolume", .24f);
             music = gameObject.AddComponent<AudioSource>();
@@ -99,8 +105,20 @@ namespace AriaSymphony
             world.Render(delta, Session.SpeedAt(time), lane, Session.AutoActive(time), pulse);
             world.ShowNotes(CurrentChart, Session.Results, time, Session.HoldingIndex);
             ui.UpdateHold(Session, time);
-            ui.UpdateHud(Session, time, song.length, delta);
-            if (time >= song.length + .1) CompleteRun();
+            ui.UpdateHud(Session, time, CurrentSong.Audio.length, delta);
+            if (time >= CurrentSong.Audio.length + .1) CompleteRun();
+        }
+
+        static FlightSong LoadSong(string id) => new FlightSong(id,Resources.Load<AudioClip>("Audio/"+id),Resources.Load<Texture2D>("Art/"+id),Resources.Load<TextAsset>("Charts/"+id+"/Normal"),Resources.Load<TextAsset>("Charts/"+id+"/Hard"));
+
+        public void SelectSong(int index)
+        {
+            if(State!=FlightState.Menu || index<0 || index>=songs.Length)return;
+            music.Stop();
+            SelectedSong=index;
+            music.clip=CurrentSong.Audio;
+            effects.PlayOneShot(clickSound);
+            ui.Select(SelectedCharacter,SelectedDifficulty);
         }
 
         public void SelectCharacter(int index)
@@ -129,6 +147,7 @@ namespace AriaSymphony
             spaceHeld = false;
             stoppedTime = 0;
             dspStart = AudioSettings.dspTime + .75;
+            music.clip = CurrentSong.Audio;
             music.pitch = 1;
             music.timeSamples = 0;
             music.PlayScheduled(dspStart);
@@ -261,7 +280,7 @@ namespace AriaSymphony
             effects.PlayOneShot(finishSound,.7f);
         }
 
-        public string RecordKey => "Aria.PhraseChart2." + CurrentChart.difficulty;
+        public string RecordKey => "Aria.PhraseChart2." + (SelectedSong==0 ? "" : CurrentSong.Id+".") + CurrentChart.difficulty;
         void SaveRecord()
         {
             string key = RecordKey;

@@ -344,3 +344,8 @@ Referensi digunakan untuk memahami arah permainan pesawat dan ritme. Aturan kara
 ## Pembaruan tampilan 6 Desember 2026
 
 Dashboard menggunakan satu piringan lagu berputar dengan sampul yang diberikan pengguna; elemen silang pada referensi tidak ditambahkan. Memilih piringan membuka detail lagu, Normal/Hard, rekor lokal dan tombol mulai. Pilih Pilot membuka empat kartu karakter dengan skill yang sudah disepakati. Pause menampilkan detail lagu dan partner, waktu, serta kembali/ulang/lanjutkan. Rekor poin, akurasi berbobot skor dan rank terbaik tersimpan per kesulitan dan versi chart; angka kosong ditampilkan jika belum pernah selesai.
+
+
+## Tambahan lagu dan reward 7 Desember 2026
+
+Koleksi kini berisi With Glory I Shall Fall, Dancing Through Fantasies, dan Till Dawn. Dua lagu baru memakai audio serta sampul yang diberikan pengguna dan masing-masing memiliki Normal/Hard. Pilihan lagu menentukan audio, chart, gambar, judul, durasi dan rekor; rekor berbeda untuk tiap lagu/kesulitan. Chart lama dan empat skill tetap. Hit/Good/Perfect memunculkan percikan kuning tipis dan singkat satu kali per not sukses, termasuk hasil skill; Miss tidak mendapat reward kuning. Detail implementasi dan batas validasi ada di Docs/SongLibrary.md.

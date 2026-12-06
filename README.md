@@ -2,7 +2,7 @@
 
 Game ritme penerbangan untuk Windows yang dibuat dengan Unity 6000.6.11f1 dan Universal Render Pipeline. Pilih satu pilot, arahkan pesawat ke posisi not, lalu tekan tombol yang sesuai ketika not mencapai lingkaran timing di depan pesawat. Musik tetap pada tempo aslinya ketika kecepatan penerbangan meningkat.
 
-![Gameplay Aria Symphony](Docs/Screenshots/OrbitalDashboard.png)
+![Gameplay Aria Symphony](Docs/Screenshots/ThreeSongs.png)
 
 ## Menjalankan di Unity
 
@@ -32,11 +32,11 @@ J memakai not tegak berbentuk pick hijau dengan ujung ke bawah; K memakai pick b
 
 Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
-Paket Windows terbaru dengan menu piringan, pick tegak, Spasi tahan, dan chart berfrasa tersedia di `Builds/AriaSymphony-Windows-Release-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+Paket Windows terbaru dengan menu piringan, pick tegak, Spasi tahan, dan chart berfrasa tersedia di `Builds/AriaSymphony-Windows-Release-2026-12-07.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
 
 ## Menjalankan build Linux
 
-Paket Linux terbaru tersedia di [GitHub Release](https://github.com/Silvrado-rio/Aria_Symphony/releases/download/Game_Realese/AriaSymphony-Linux-Release-2026-12-06.zip) dan secara lokal di `Builds/AriaSymphony-Linux-Release-2026-12-06.zip`. Ekstrak seluruh ZIP, buka terminal di folder `AriaSymphony-Linux`, lalu jalankan:
+Paket Linux terbaru tersedia secara lokal di `Builds/AriaSymphony-Linux-Release-2026-12-07.zip`. Ekstrak seluruh ZIP, buka terminal di folder `AriaSymphony-Linux`, lalu jalankan:
 
 ```bash
 chmod +x AriaSymphony.x86_64
@@ -51,13 +51,13 @@ Pertahankan `AriaSymphony_Data`, `UnityPlayer.so` dan library pendamping di samp
 - Lintasan bercahaya dengan panel, beacon, gerbang orbital, nebula, serta planet bertekstur prosedural dan atmosfer.
 - Satu lingkaran putih mendatar di bawah-depan pesawat selalu mengikuti pergeserannya. Kamera lebih tinggi agar lingkaran terlihat melewati hidung pesawat. Not tegak tiba di atas bidang lingkaran pada waktu ketukan, termasuk saat kecepatan berubah; garis Spasi berada mendatar dan melintasi pusat lingkaran yang sama.
 - Not J/K lebih besar, memiliki ikon musik, halo pendekatan dan jejak cahaya. Lingkaran tetap di lintasan dan garis putih melintang sudah dihapus. Garis Spasi dinilai sekali dan memberi percikan di depan posisi pesawat.
-- Perfect/Good/Hit memunculkan percikan berwarna; Miss memakai percikan dan warna rose di tepi layar. Efek hit tidak menambah lingkaran lain pada patokan timing.
+- Hit, Good, dan Perfect memunculkan satu percikan kuning tipis dan singkat sebagai reward; Miss memakai percikan dan warna rose di tepi layar. Efek hit tidak menambah lingkaran lain pada patokan timing.
 - Auto-note memakai orbit cyan, jejak mesin lebih panjang, efek kecepatan di tepi layar, dan zoom kamera. Judgment Up memakai orbit violet; Rhythm Assist memakai orbit mint yang lebih tenang; Encore memberi ledakan violet dan pengumuman ketika menyelamatkan not.
 - HUD menampilkan pengumuman skill, milestone setiap 25 combo, animasi combo, waktu lagu, transisi layar, dan animasi skor pada hasil akhir.
 
-Dashboard memakai piringan berputar dengan sampul yang diberikan pengguna. Detail lagu menampilkan kesulitan, jumlah not, serta rekor lokal; pemilihan pilot memakai empat kartu. Pause menampilkan detail lagu, waktu, serta pilot dan skill, dengan tombol kembali, ulang, dan lanjutkan.
+Dashboard menampilkan tiga piringan berputar dengan sampul yang diberikan pengguna. Pilih piringan, atau gunakan tombol kiri/kanan pada detail lagu. Judul, gambar, durasi, HUD, pause dan hasil mengikuti lagu terpilih; rekor tersimpan terpisah per lagu/kesulitan. Detail lagu menampilkan kesulitan, jumlah not, serta rekor lokal; pemilihan pilot memakai empat kartu. Pause menampilkan detail lagu, waktu, serta pilot dan skill, dengan tombol kembali, ulang, dan lanjutkan.
 
-Efek dan Spasi tahan mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan terbaru mengurangi kepadatan chart dan menambahkan pasangan not setengah ketukan; tempo audio, aturan skor, dan parameter skill tetap. Detail terbaru ada di `Docs/OrbitalMenuHolds.md`. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
+Efek dan Spasi tahan mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan terbaru mengurangi kepadatan chart dan menambahkan pasangan not setengah ketukan; tempo audio, aturan skor, dan parameter skill tetap. Detail menu/tahan ada di `Docs/OrbitalMenuHolds.md`, dan tambahan lagu/percikan ada di `Docs/SongLibrary.md`. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
 
 ## Pilot dan skill
 
@@ -89,6 +89,16 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 
 ## Lagu dan chart
 
+| Lagu | Durasi | Normal | Hard |
+| --- | --- | ---: | ---: |
+| With Glory I Shall Fall | 03:53 | 120 not / 9 tahan | 305 not / 22 tahan |
+| Dancing Through Fantasies | 03:20 | 133 not / 5 tahan | 368 not / 29 tahan |
+| Till Dawn | 03:21 | 142 not / 9 tahan | 365 not / 20 tahan |
+
+Ketiga lagu memiliki frasa istirahat, not arah, Spasi tekan/tahan dan empat skill yang sama. Chart lagu pertama tetap. Lagu baru memakai analisis audio dan grid estimasi; keduanya masih perlu playtest musikal. Audio Dancing Through Fantasies berasal dari AAC yang didekode ke PCM WAV stereo tanpa mengubah tempo, sedangkan Till Dawn memakai MP3 yang diberikan. Tidak ada Python/FFmpeg yang dibutuhkan pemain.
+
+Rincian chart lagu pertama:
+
 - Lagu: **With Glory I Shall Fall**, file MP3 yang diberikan pengguna, durasi sekitar 3 menit 53 detik.
 - Normal: 120 not, termasuk 14 panah dan 18 Spasi (9 tekan, 9 tahan); frasa lebih renggang dengan jeda lebih panjang. Jalur bertahan sekitar 13 detik per bagian, dengan 2 pergantian tanpa panah.
 - Hard: 305 not, termasuk 19 panah dan 44 Spasi (22 tekan, 22 tahan); kepadatan mendekati Normal lama, dengan jeda lebih pendek dan lebih banyak pasangan not setengah ketukan. Jalur bertahan sekitar 10 detik per bagian, dengan 2 pergantian tanpa panah.
@@ -108,6 +118,7 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 | Lokasi | Tanggung jawab |
 | --- | --- |
 | `Assets/Aria/Scripts/RhythmSession.cs` | Penilaian, skor, combo, rank, kecepatan dasar, energi, dan empat skill |
+| `Assets/Aria/Scripts/FlightSong.cs` | Data runtime audio, sampul dan dua chart tiap lagu |
 | `Assets/Aria/Scripts/FlightGame.cs` | Input, jam audio DSP, pause, pemutaran lagu, serta alur menu sampai hasil |
 | `Assets/Aria/Scripts/FlightWorld.cs` | Pesawat, lintasan, tampilan not, lingkungan, dan kamera |
 | `Assets/Aria/Scripts/FlightEffects.cs` | Partikel hit, jejak mesin, dan orbit skill dengan jumlah objek tetap |
@@ -143,4 +154,4 @@ Ilustrasi karakter serta jacket diambil dari aset Aria Symphony yang sebelumnya 
 
 ## Lingkup versi ini
 
-Versi ini menyediakan satu lagu, dua chart, dan empat skill dengan tampilan orbital serta efek gameplay. Pembaruan visual 5 Desember 2026 mempertahankan chart dan parameter skill yang sudah dimainkan dan disetujui untuk versi ini. Tidak ada boss, rintangan, multiplayer, atau sistem HP. Tambahan lagu, pembukaan karakter, dan penyesuaian untuk perangkat lain merupakan pengembangan terpisah.
+Versi ini menyediakan tiga lagu, enam chart, dan empat skill dengan tampilan orbital serta efek gameplay. Pembaruan visual 5 Desember 2026 mempertahankan chart dan parameter skill yang sudah dimainkan dan disetujui untuk versi ini. Tidak ada boss, rintangan, multiplayer, atau sistem HP. Tambahan lagu, pembukaan karakter, dan penyesuaian untuk perangkat lain merupakan pengembangan terpisah.

@@ -11,6 +11,8 @@ namespace AriaSymphony
         public Texture2D artwork;
         public override Texture mainTexture => artwork != null ? artwork : Texture2D.whiteTexture;
 
+        public void SetArtwork(Texture2D value) { artwork=value; SetMaterialDirty(); SetVerticesDirty(); }
+
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();

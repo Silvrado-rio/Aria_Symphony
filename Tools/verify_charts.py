@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 root=Path(__file__).resolve().parents[1]
-for path in sorted((root/'Assets/Aria/Resources/Charts').glob('*.json')):
+for path in sorted((root/'Assets/Aria/Resources/Charts').rglob('*.json')):
     chart=json.loads(path.read_text(encoding='utf-8'))
     notes=chart["notes"]
     assert all(a["time"]<b["time"] for a,b in zip(notes,notes[1:])), "Note times must increase"
@@ -17,7 +17,7 @@ for path in sorted((root/'Assets/Aria/Resources/Charts').glob('*.json')):
             if duration:hold_end=note["time"]+duration
     gaps=[b["time"]-a["time"]-a.get("duration",0) for a,b in zip(notes,notes[1:])]
     assert sum(gap>=1.5 for gap in gaps)>=15, "Missing breathing gaps"
-    assert any(.24<gap<.33 for gap in gaps), "Missing half-beat accent pairs"
+    assert any(abs(gap-30/chart["bpm"])<.045 for gap in gaps), "Missing half-beat accent pairs"
     assert sum(n.get("duration",0)>0 for n in notes)>0, "Missing hold notes"
     lane=1
     arrows=free=0
@@ -44,4 +44,4 @@ for path in sorted((root/'Assets/Aria/Resources/Charts').glob('*.json')):
     assert arrows>0, 'Directional notes are missing'
     spaces=sum(note['type']==4 for note in chart['notes'])
     assert spaces>0, 'Space notes are missing'
-    print(f"PASS {chart['difficulty']}: {len(chart['notes'])} notes, {arrows} arrows, {spaces} Space bars, {free} free changes, intro 20s, blocks >= {minimum:.1f}s")
+    print(f"PASS {chart['title']} / {chart['difficulty']}: {len(chart['notes'])} notes, {arrows} arrows, {spaces} Space bars, {free} free changes, intro 20s, blocks >= {minimum:.1f}s")
