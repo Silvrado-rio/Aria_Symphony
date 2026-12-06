@@ -6,7 +6,7 @@
   "totalWarnings": 498,
   "buildTimeMs": 47390,
   "totalSizeBytes": 143491715,
-  "buildPath": "Builds/AriaSymphony-FollowingTarget/AriaSymphony.exe",
+  "buildPath": "Builds/AriaSymphony/AriaSymphony.exe",
   "nativeStartup": {
     "processId": 14944,
     "alive": true,
@@ -18,7 +18,7 @@
   "package": {
     "path": "Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip",
     "entries": 202,
-    "sizeBytes": 59153002
+    "sizeBytes": 59146538
   },
   "validation": {
     "followingTargetChecks": 32,

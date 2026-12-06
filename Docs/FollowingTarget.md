@@ -27,6 +27,6 @@ Build `build_64dd244d7520` succeeded in 47.39 seconds with 0 errors. The 498 war
 
 A graphics-enabled hidden native startup stayed responsive, with no detected gameplay exception. The existing D3D12 info-queue diagnostic was followed by normal renderer initialization. This verifies startup, not native physical-keyboard play. Summary: `Validation-FollowingTarget-Build.json`.
 
-Run `Builds/AriaSymphony-FollowingTarget/AriaSymphony.exe`. The prior build was open, so this release uses a separate folder. For transfer, extract all of `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`; its 202 entries include the executable and current gameplay assembly.
+Run `Builds/AriaSymphony/AriaSymphony.exe`. After the previous game was closed, the latest build was consolidated into this original folder and the separate revision folder was removed. For transfer, extract all of `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`; its 202 entries include the executable and current gameplay assembly under `AriaSymphony`.
 
 The Linux build profile and original empty preloaded-assets setting were restored after verification. The latter remains excluded from the commit. The temporary native smoke process was closed and the agent-owned batch Editor was asked to quit; the user's existing game was left running.

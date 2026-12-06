@@ -30,9 +30,9 @@ J memakai lingkaran hijau dengan ikon not musik tunggal; K memakai lingkaran bir
 
 ## Menjalankan build Windows
 
-Build lokal berada di `Builds/AriaSymphony-FollowingTarget/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony-FollowingTarget`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
+Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
-Paket Windows dengan lingkaran timing, ikon not musik, dan not Spasi tersedia di `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony-FollowingTarget`.
+Paket Windows dengan lingkaran timing, ikon not musik, dan not Spasi tersedia di `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
 
 ## Tampilan dan efek gameplay
 
