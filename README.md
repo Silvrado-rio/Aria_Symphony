@@ -2,7 +2,7 @@
 
 Game ritme penerbangan untuk Windows yang dibuat dengan Unity 6000.6.11f1 dan Universal Render Pipeline. Pilih satu pilot, arahkan pesawat ke posisi not, lalu tekan tombol yang sesuai ketika not mencapai lingkaran timing di depan pesawat. Musik tetap pada tempo aslinya ketika kecepatan penerbangan meningkat.
 
-![Gameplay Aria Symphony](Docs/Screenshots/Gameplay.png)
+![Gameplay Aria Symphony](Docs/Screenshots/FollowingTarget.png)
 
 ## Menjalankan di Unity
 
@@ -30,21 +30,21 @@ J memakai lingkaran hijau dengan ikon not musik tunggal; K memakai lingkaran bir
 
 ## Menjalankan build Windows
 
-Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
+Build lokal berada di `Builds/AriaSymphony-FollowingTarget/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony-FollowingTarget`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
-Paket Windows dengan lingkaran timing, ikon not musik, dan not Spasi tersedia di `Builds/AriaSymphony-Windows-NoteControls-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+Paket Windows dengan lingkaran timing, ikon not musik, dan not Spasi tersedia di `Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony-FollowingTarget`.
 
 ## Tampilan dan efek gameplay
 
 - Pesawat keramik dengan sayap berdimensi, rumah mesin, aileron bergerak, kemiringan saat berpindah, dan jejak ion berpartikel.
 - Lintasan bercahaya dengan panel, beacon, gerbang orbital, nebula, serta planet bertekstur prosedural dan atmosfer.
-- Lingkaran timing mengikuti posisi pesawat dan berada tepat pada bidang penilaian di depan hidung pesawat. Not mencapai pusat lingkaran pada waktu ketukan, termasuk saat kecepatan berubah.
-- Not J/K lebih besar, memiliki ikon musik, halo pendekatan dan jejak cahaya. Tiga reseptor jalur memberi respons sesuai hasil penilaian. Garis Spasi dinilai sekali dan memberi efek di ketiga jalur.
-- Perfect/Good/Hit memunculkan gelombang dan percikan berwarna; Miss memakai gelombang yang menyusut dan warna rose di tepi layar.
+- Satu lingkaran putih mendatar di bawah-depan pesawat selalu mengikuti pergeserannya. Kamera lebih tinggi agar lingkaran terlihat melewati hidung pesawat. Semua jenis not mencapai ketinggian dan pusat lingkaran pada waktu ketukan, termasuk saat kecepatan berubah; garis Spasi melintasi pusat yang sama.
+- Not J/K lebih besar, memiliki ikon musik, halo pendekatan dan jejak cahaya. Lingkaran tetap di lintasan dan garis putih melintang sudah dihapus. Garis Spasi dinilai sekali dan memberi percikan di depan posisi pesawat.
+- Perfect/Good/Hit memunculkan percikan berwarna; Miss memakai percikan dan warna rose di tepi layar. Efek hit tidak menambah lingkaran lain pada patokan timing.
 - Auto-note memakai orbit cyan, jejak mesin lebih panjang, efek kecepatan di tepi layar, dan zoom kamera. Judgment Up memakai orbit violet; Rhythm Assist memakai orbit mint yang lebih tenang; Encore memberi ledakan violet dan pengumuman ketika menyelamatkan not.
 - HUD menampilkan pengumuman skill, milestone setiap 25 combo, animasi combo, waktu lagu, transisi layar, dan animasi skor pada hasil akhir.
 
-Efek mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan kontrol mempertahankan seluruh waktu ketukan, jalur, jumlah not, skor, dan parameter skill; sebagian not J/K menjadi not Spasi. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, dan perubahan kontrol di `Docs/NoteControls.md`.
+Efek mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan kontrol mempertahankan seluruh waktu ketukan, jalur, jumlah not, skor, dan parameter skill; sebagian not J/K menjadi not Spasi. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
 
 ## Pilot dan skill
 
@@ -96,7 +96,7 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 | `Assets/Aria/Scripts/RhythmSession.cs` | Penilaian, skor, combo, rank, kecepatan dasar, energi, dan empat skill |
 | `Assets/Aria/Scripts/FlightGame.cs` | Input, jam audio DSP, pause, pemutaran lagu, serta alur menu sampai hasil |
 | `Assets/Aria/Scripts/FlightWorld.cs` | Pesawat, lintasan, tampilan not, lingkungan, dan kamera |
-| `Assets/Aria/Scripts/FlightEffects.cs` | Partikel, gelombang hit, reseptor jalur, dan orbit skill dengan jumlah objek tetap |
+| `Assets/Aria/Scripts/FlightEffects.cs` | Partikel hit, jejak mesin, dan orbit skill dengan jumlah objek tetap |
 | `Assets/Aria/Scripts/FlightScreenEffects.cs` | Warna dan efek kecepatan di tepi layar |
 | `Assets/Aria/Scripts/FlightUI.cs` | Menu, HUD, pemilihan pilot, jeda, hasil, serta volume musik/efek |
 | `Assets/Aria/Scripts/NoteGlyph.cs` dan `NoteControlIcon.cs` | Geometri ikon yang konsisten antara not dan petunjuk kontrol |
@@ -107,6 +107,7 @@ Rank tidak bergantung pada poin. Satu Miss langsung memutus combo tetapi mempert
 | `AgentScripts/PolishVisuals.cs` | Memperbarui material, referensi efek, pencahayaan, dan post-processing scene |
 | `AgentScripts/VerifyVisualPolish.cs` | Memeriksa efek/pause serta menyiapkan skenario tangkapan visual khusus Editor |
 | `AgentScripts/VerifyNoteControls.cs` | Memeriksa input Spasi, semua jalur, skill, dan petunjuk kontrol |
+| `AgentScripts/VerifyFollowingTarget.cs` | Memeriksa lingkaran mengikuti pesawat, kamera, dan kedatangan lima jenis not |
 | `Tools/add_space_notes.py` | Menambahkan not Spasi pada chart tersimpan tanpa mengubah waktu dan rute |
 | `Docs/PRD.md` | PRD yang menjadi acuan |
 
@@ -119,7 +120,7 @@ unity command script run --caller plugin --skill unity-pipeline --project-path "
 py -3.13 Tools/verify_charts.py
 ```
 
-42 pemeriksaan aturan meliputi batas rank, skor, reset kecepatan, boost, Encore, timing, not panah, Spasi, dan pencegahan penilaian ganda. Pemeriksaan chart terpisah memeriksa intro tengah, jarak pergantian jalur, arah tujuan, proporsi perpindahan dengan panah, serta keberadaan not Spasi. Laporan pengujian awal ada di `Docs/Validation.md`; pemeriksaan terbaru ada di `Docs/NoteControls.md`.
+42 pemeriksaan aturan meliputi batas rank, skor, reset kecepatan, boost, Encore, timing, not panah, Spasi, dan pencegahan penilaian ganda. Pemeriksaan chart terpisah memeriksa intro tengah, jarak pergantian jalur, arah tujuan, proporsi perpindahan dengan panah, serta keberadaan not Spasi. Laporan pengujian awal ada di `Docs/Validation.md`; pemeriksaan kontrol ada di `Docs/NoteControls.md`, dan koreksi kamera/lingkaran ada di `Docs/FollowingTarget.md`.
 
 ## Aset dan sumber
 

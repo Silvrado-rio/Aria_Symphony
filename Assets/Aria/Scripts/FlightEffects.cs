@@ -8,17 +8,11 @@ namespace AriaSymphony
     {
         readonly ParticleSystem sparks;
         readonly ParticleSystem exhaust;
-        readonly LineRenderer[] receptors = new LineRenderer[3];
         readonly LineRenderer[] aura = new LineRenderer[3];
-        readonly Burst[] bursts = new Burst[12];
         readonly System.Random random = new System.Random(1045);
-        readonly float[] laneFlash = new float[3];
-        readonly Color[] laneColors = new Color[3];
         readonly Transform root;
         readonly Transform aircraft;
-        readonly Camera camera;
         readonly Material signal;
-        int burstIndex;
         float clock;
         float exhaustRemainder;
         float rescueLife;
@@ -29,39 +23,18 @@ namespace AriaSymphony
         bool encoreReady;
         float auraBlend;
 
-        sealed class Burst
-        {
-            public LineRenderer ring;
-            public LineRenderer detail;
-            public Color color;
-            public float age = 2;
-            public bool miss;
-        }
-
-        public FlightEffects(Transform parent, Transform aircraft, Camera camera, Material signal, Material particle)
+        public FlightEffects(Transform parent, Transform aircraft, Material signal, Material particle)
         {
             root = new GameObject("FlightEffects").transform;
             root.SetParent(parent, false);
             this.aircraft = aircraft;
-            this.camera = camera;
             this.signal = signal;
             sparks = Particles("HitSparks", particle, 384);
             exhaust = Particles("IonExhaust", particle, 256);
             for (int i = 0; i < 3; i++)
             {
-                receptors[i] = Ring("LaneReceptor" + i, root, 1, .035f);
-                receptors[i].transform.localPosition = new Vector3((i - 1) * 3.2f, .035f, FlightWorld.JudgementZ);
-                receptors[i].transform.localRotation = Quaternion.Euler(90, 0, 0);
                 aura[i] = Ring("SkillOrbit" + i, root, 1, .028f);
                 aura[i].gameObject.SetActive(false);
-                laneColors[i] = AriaPalette.Cyan;
-            }
-            for (int i = 0; i < bursts.Length; i++)
-            {
-                var ring = Ring("HitWave" + i, root, .64f, .055f);
-                var detail = Ring("HitHalo" + i, ring.transform, .8f, .018f);
-                ring.gameObject.SetActive(false);
-                bursts[i] = new Burst { ring = ring, detail = detail };
             }
         }
 
@@ -117,19 +90,16 @@ namespace AriaSymphony
 
         public void Impact(int lane, Judgement judgement, bool rescued)
         {
+            ImpactAt((lane - 1) * 3.2f, judgement, rescued);
+        }
+
+        public void ImpactAt(float x, Judgement judgement, bool rescued)
+        {
             Color color = rescued ? AriaPalette.Violet : judgement == Judgement.Miss ? AriaPalette.Rose :
                 judgement == Judgement.Perfect ? AriaPalette.Gold : judgement == Judgement.Good ? AriaPalette.Cyan : AriaPalette.Mint;
-            laneFlash[lane] = 1;
-            laneColors[lane] = color;
-            var burst = bursts[burstIndex++ % bursts.Length];
-            burst.age = 0;
-            burst.color = color;
-            burst.miss = judgement == Judgement.Miss;
-            burst.ring.transform.position = new Vector3((lane - 1) * 3.2f, .8f, FlightWorld.JudgementZ);
-            burst.ring.transform.rotation = camera.transform.rotation;
-            burst.ring.transform.localScale = Vector3.one;
-            burst.ring.gameObject.SetActive(true);
-            Emit(burst.ring.transform.position, color, burst.miss ? 9 : rescued ? 28 : 18, burst.miss ? 1.8f : 3.4f);
+            bool missed = judgement == Judgement.Miss;
+            var position = new Vector3(x, FlightWorld.TimingHeight, FlightWorld.JudgementZ);
+            Emit(position, color, missed ? 9 : rescued ? 28 : 18, missed ? 1.8f : 3.4f);
             if (rescued) rescueLife = 1;
         }
 
@@ -152,7 +122,7 @@ namespace AriaSymphony
             sparks.Pause(false);
         }
 
-        public void Render(float delta, float speed, float lanePosition, float boost, float beat)
+        public void Render(float delta, float speed, float boost, float beat)
         {
             clock += delta;
             rescueLife = Mathf.Max(0, rescueLife - delta);
@@ -176,27 +146,6 @@ namespace AriaSymphony
                 exhaust.Emit(emit, 1);
             }
             exhaust.Pause(false);
-            for (int i = 0; i < 3; i++)
-            {
-                laneFlash[i] = Mathf.Max(0, laneFlash[i] - delta * 2.8f);
-                float selected = 1 - Mathf.Clamp01(Mathf.Abs(lanePosition - i));
-                var color = Color.Lerp(AriaPalette.Cyan, laneColors[i], laneFlash[i]);
-                color.a = .14f + selected * .30f + laneFlash[i] * .45f;
-                receptors[i].startColor = receptors[i].endColor = color;
-                receptors[i].transform.localScale = new Vector3(1.08f + laneFlash[i] * .15f, .72f, 1);
-            }
-            foreach (var burst in bursts)
-            {
-                if (burst.age >= .65f) continue;
-                burst.age += delta;
-                float t = Mathf.Clamp01(burst.age / .65f);
-                if (t >= 1) { burst.ring.gameObject.SetActive(false); continue; }
-                float scale = burst.miss ? 1 - t * .6f : 1 + (1 - Mathf.Pow(1 - t, 3)) * 1.65f;
-                burst.ring.transform.localScale = Vector3.one * scale;
-                burst.ring.startColor = burst.ring.endColor = AriaPalette.Alpha(burst.color * 1.5f, (1 - t) * .9f);
-                burst.detail.transform.localRotation = Quaternion.Euler(0, 0, t * 80);
-                burst.detail.startColor = burst.detail.endColor = AriaPalette.Alpha(burst.color, (1 - t) * .5f);
-            }
             float desired = !playing ? 0 : active ? 1 : skill == SkillKind.RhythmAssist ? .35f : skill == SkillKind.Encore && encoreReady ? .35f : rescueLife;
             auraBlend = Mathf.MoveTowards(auraBlend, desired, delta * 3);
             Color auraColor = skill == SkillKind.JudgmentUp || skill == SkillKind.Encore ? AriaPalette.Violet :
@@ -218,12 +167,9 @@ namespace AriaSymphony
         {
             sparks.Clear();
             exhaust.Clear();
-            burstIndex = 0;
             exhaustRemainder = rescueLife = auraBlend = 0;
             wasActive = active = playing = false;
-            foreach (var burst in bursts) { burst.age = 2; burst.ring.gameObject.SetActive(false); }
             foreach (var ring in aura) ring.gameObject.SetActive(false);
-            for (int i = 0; i < 3; i++) laneFlash[i] = 0;
         }
 
         LineRenderer Ring(string name, Transform parent, float radius, float width)
