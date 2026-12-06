@@ -32,7 +32,18 @@ J memakai not tegak berbentuk pick hijau dengan ujung ke bawah; K memakai pick b
 
 Build lokal berada di `Builds/AriaSymphony/AriaSymphony.exe`. Buka berkas tersebut untuk bermain tanpa Unity Editor. Pertahankan seluruh isi folder `AriaSymphony`, termasuk folder data dan DLL pendamping, ketika memindahkan build ke komputer lain. Tutup permainan melalui tombol jendela atau Alt+F4.
 
-Paket Windows terbaru dengan menu piringan, pick tegak, Spasi tahan, dan chart berfrasa tersedia di `Builds/AriaSymphony-Windows-OrbitalMenu-Holds-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+Paket Windows terbaru dengan menu piringan, pick tegak, Spasi tahan, dan chart berfrasa tersedia di `Builds/AriaSymphony-Windows-Release-2026-12-06.zip`. Ekstrak seluruh ZIP, lalu jalankan executable di dalam folder `AriaSymphony`.
+
+## Menjalankan build Linux
+
+Paket Linux terbaru tersedia di [GitHub Release](https://github.com/Silvrado-rio/Aria_Symphony/releases/download/Game_Realese/AriaSymphony-Linux-Release-2026-12-06.zip) dan secara lokal di `Builds/AriaSymphony-Linux-Release-2026-12-06.zip`. Ekstrak seluruh ZIP, buka terminal di folder `AriaSymphony-Linux`, lalu jalankan:
+
+```bash
+chmod +x AriaSymphony.x86_64
+./AriaSymphony.x86_64
+```
+
+Pertahankan `AriaSymphony_Data`, `UnityPlayer.so` dan library pendamping di samping executable. Paket ini untuk desktop Linux x86_64. Ubuntu 22.04/24.04 dan driver grafis yang sesuai menjadi acuan [persyaratan Unity 6](https://docs.unity3d.com/6000.0/Documentation/Manual/system-requirements.html). Rincian build dan batas pengujian ada di `Docs/Validation-LinuxRelease.json`.
 
 ## Tampilan dan efek gameplay
 

@@ -1,0 +1,46 @@
+{
+  "sourceCommit": "1607b4b",
+  "unity": "6000.6.11f1",
+  "build": {
+    "buildId": "build_36e673e81a02",
+    "result": "Succeeded",
+    "platform": "StandaloneLinux64",
+    "totalErrors": 0,
+    "totalWarnings": 979,
+    "buildTimeMs": 692309,
+    "totalSizeBytes": 149474642
+  },
+  "buildPath": "Builds/Linux/AriaSymphony.x86_64",
+  "package": {
+    "path": "Builds/AriaSymphony-Linux-Release-2026-12-06.zip",
+    "sizeBytes": 53948219,
+    "entries": 192,
+    "zipIntegrity": "passed",
+    "elfExecutable": "x86_64",
+    "unixExecutableBit": true,
+    "debugBackupExcluded": true
+  },
+  "runtimeSmoke": {
+    "environment": "WSL Ubuntu 26.04, software Mesa llvmpipe OpenGL 4.5",
+    "scope": "Graphics-enabled batch startup for a bounded 15-second run. No visual interaction or input proof.",
+    "rendererInitialized": true,
+    "detectedGameplayExceptions": 0,
+    "exit": "Explicit timeout, observed exit 124",
+    "headlessAttempt": "The earlier -nographics bounded run recorded a native SIGSEGV/Mono diagnostic; cause not established. This was not treated as a successful smoke check."
+  },
+  "limits": [
+    "Desktop Linux on supported Ubuntu 22.04/24.04 hardware was not tested.",
+    "No claim of full native Linux playthrough, audio or GPU performance."
+  ],
+  "warnings": "979 Unity build warnings; existing package compute-shader/font warnings were not suppressed.",
+  "statePreservation": "Original local empty preloadedAssets setting retained. Linux target retained; agent-owned Editor closed. Generated UnityConnectSettings toggle restored.",
+  "githubRelease": {
+    "releaseUrl": "https://github.com/Silvrado-rio/Aria_Symphony/releases/tag/Game_Realese",
+    "releaseTag": "Game_Realese",
+    "assetId": 840609267,
+    "name": "AriaSymphony-Linux-Release-2026-12-06.zip",
+    "size": 53948219,
+    "state": "uploaded",
+    "downloadUrl": "https://github.com/Silvrado-rio/Aria_Symphony/releases/download/Game_Realese/AriaSymphony-Linux-Release-2026-12-06.zip"
+  }
+}
