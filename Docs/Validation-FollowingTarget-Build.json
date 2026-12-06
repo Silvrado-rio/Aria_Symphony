@@ -1,0 +1,32 @@
+{
+  "buildId": "build_64dd244d7520",
+  "result": "Succeeded",
+  "platform": "StandaloneWindows64",
+  "totalErrors": 0,
+  "totalWarnings": 498,
+  "buildTimeMs": 47390,
+  "totalSizeBytes": 143491715,
+  "buildPath": "Builds/AriaSymphony-FollowingTarget/AriaSymphony.exe",
+  "nativeStartup": {
+    "processId": 14944,
+    "alive": true,
+    "responding": true,
+    "gameplayExceptions": 0,
+    "diagnostic": "Existing D3D12 info queue 0x80004002; renderer initialized normally",
+    "scope": "Graphics-enabled hidden native startup only; no native keyboard playthrough"
+  },
+  "package": {
+    "path": "Builds/AriaSymphony-Windows-FollowingTarget-2026-12-06.zip",
+    "entries": 202,
+    "sizeBytes": 59153002
+  },
+  "validation": {
+    "followingTargetChecks": 32,
+    "noteControlChecks": 19,
+    "rhythmRuleChecks": 42,
+    "effectChecks": 9,
+    "pauseCheck": "passed",
+    "fullSongRerun": false
+  },
+  "warnings": "497 AI Inference compute-shader warnings and 1 existing TMP font importer metadata warning; no Aria shader error"
+}

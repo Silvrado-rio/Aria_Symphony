@@ -184,8 +184,7 @@ namespace AriaSymphony
             bool rescued = raw == Judgement.Miss && result == Judgement.Hit && Session.Skill == SkillKind.Encore;
             ui.Feedback(result, rescued);
             var note = CurrentChart.notes[index];
-            if (note.IsSpace)
-                for (int hitLane = 0; hitLane < 3; hitLane++) world.Impact(hitLane, result, rescued);
+            if (note.IsSpace) world.ImpactSpace(result, rescued);
             else world.Impact(note.DisplayLane, result, rescued);
             if (result != Judgement.Miss) effects.PlayOneShot(tapSound,result==Judgement.Perfect?.45f:.28f);
         }

@@ -2,6 +2,8 @@
 
 6 December 2026. Base: `6ce8362`, branch: `feature/note-controls`. Unity 6000.6.11f1, URP, Input System, uGUI/TMP. No package was added.
 
+> Follow-up correction: the current flat circle, higher camera and removal of static markers are documented in [FollowingTarget.md](FollowingTarget.md). The descriptions and delivery below record the earlier control release.
+
 ## Player behavior
 
 The aircraft has a hollow timing circle ahead of its nose. It follows lateral movement without auto-steering. Incoming notes now reach this circle at their original audio times; the track line, floor receptors and impact feedback use the same world-space judgement plane. Audio timing and grading windows are unchanged.

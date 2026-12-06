@@ -7,7 +7,8 @@ namespace AriaSymphony
 {
     public sealed class FlightWorld : MonoBehaviour
     {
-        public const float JudgementZ = 2.6f;
+        public const float JudgementZ = 4.2f;
+        public const float TimingHeight = .22f;
         [SerializeField] Camera flightCamera;
         [SerializeField] Material[] materials;
         [SerializeField] TMP_FontAsset font;
@@ -25,7 +26,6 @@ namespace AriaSymphony
         Transform engines;
         Mesh runway;
         Vector3[] runwayVertices;
-        LineRenderer judgementLine;
         Renderer runwayRenderer;
         MaterialPropertyBlock runwayProperties;
         float travel;
@@ -34,7 +34,6 @@ namespace AriaSymphony
         float boostBlend;
         float lastPlaneX;
         float flightClock;
-        float hitGlow;
         Transform timingTarget;
         Mesh[] musicGlyphs;
         MaterialPropertyBlock glyphProperties;
@@ -80,7 +79,7 @@ namespace AriaSymphony
             }
             noteViews = new NoteView[40];
             for (int i = 0; i < noteViews.Length; i++) noteViews[i] = BuildNote(i);
-            effects = new FlightEffects(transform, aircraft, flightCamera, materials[4], materials[9]);
+            effects = new FlightEffects(transform, aircraft, materials[4], materials[9]);
         }
 
         public void ResetFlight()
@@ -89,7 +88,7 @@ namespace AriaSymphony
             aircraftX = 0;
             lastPlaneX = 0;
             visualSpeed = 15;
-            boostBlend = hitGlow = 0;
+            boostBlend = 0;
             effects.Reset();
             foreach (var view in noteViews) view.root.SetActive(false);
         }
@@ -100,7 +99,7 @@ namespace AriaSymphony
             effects.SetSkill(session, time);
         }
 
-        public void ClearFeedback() { effects.Reset(); hitGlow = 0; }
+        public void ClearFeedback() { effects.Reset(); }
 
         float Center(float z) => Mathf.Sin((travel + z) * .008f) * Mathf.SmoothStep(0, 1, z / 110f) * 8;
 
@@ -110,7 +109,6 @@ namespace AriaSymphony
             boostBlend = Mathf.Lerp(boostBlend, boosted ? 1 : 0, 1 - Mathf.Exp(-delta * 3));
             travel += visualSpeed * delta;
             flightClock += delta;
-            hitGlow = Mathf.Max(0, hitGlow - delta * 4);
             aircraftX = Mathf.Lerp(aircraftX, (lane - 1) * 3.2f, 1 - Mathf.Exp(-delta * 14));
             float bank = Mathf.Clamp((aircraftX - lastPlaneX) / Mathf.Max(delta, .001f) * -1.8f, -24, 24);
             lastPlaneX = aircraftX;
@@ -130,12 +128,12 @@ namespace AriaSymphony
                 flame.endColor = AriaPalette.Alpha(AriaPalette.Cyan, 0);
             }
 
-            flightCamera.transform.localPosition = Vector3.Lerp(new Vector3(aircraftX * .10f, 6.9f, -13.2f), new Vector3(aircraftX * .06f, 7.8f, -16.5f), boostBlend);
-            flightCamera.transform.rotation = Quaternion.LookRotation(new Vector3(0, .4f, 28) - flightCamera.transform.position);
+            flightCamera.transform.localPosition = Vector3.Lerp(new Vector3(aircraftX * .10f, 12.5f, -12.5f), new Vector3(aircraftX * .06f, 14f, -15.2f), boostBlend);
+            flightCamera.transform.rotation = Quaternion.LookRotation(new Vector3(0, .15f, 11) - flightCamera.transform.position);
             flightCamera.fieldOfView = Mathf.Lerp(56, 62, boostBlend);
-            timingTarget.localPosition = new Vector3(aircraftX + Center(JudgementZ), .70f, JudgementZ);
-            timingTarget.rotation = flightCamera.transform.rotation;
-            timingTarget.localScale = Vector3.one * (1 + musicPulse * .012f + hitGlow * .045f);
+            // Attached to the aircraft, level with the ground and independent of runway curvature/bank.
+            timingTarget.position = new Vector3(aircraft.position.x, TimingHeight, aircraft.position.z + JudgementZ);
+            timingTarget.rotation = Quaternion.Euler(90, 0, 0);
 
             for (int i = 0; i <= 90; i++)
             {
@@ -153,8 +151,6 @@ namespace AriaSymphony
             runwayProperties.SetFloat("_Pulse",musicPulse);
             runwayProperties.SetFloat("_Boost",boostBlend);
             runwayRenderer.SetPropertyBlock(runwayProperties);
-            judgementLine.startColor = judgementLine.endColor = Color.Lerp(AriaPalette.Cyan, AriaPalette.Gold, hitGlow);
-            judgementLine.widthMultiplier = .035f + hitGlow * .045f;
 
             for (int i = 0; i < arches.Count; i++)
             {
@@ -175,7 +171,7 @@ namespace AriaSymphony
                 p.x = Center(p.z) + (i % 2 == 0 ? -1 : 1) * (7 + (i % 5) * 2.2f);
                 trails[i].localPosition = p;
             }
-            effects.Render(delta, visualSpeed, LanePosition, boostBlend, musicPulse);
+            effects.Render(delta, visualSpeed, boostBlend, musicPulse);
         }
 
         public void ShowNotes(SongChart chart, Judgement[] results, double songTime)
@@ -189,8 +185,9 @@ namespace AriaSymphony
                 float z = JudgementZ + (float)distanceInTime * visualSpeed;
                 var view = noteViews[shown++];
                 view.root.SetActive(true);
-                view.root.transform.localPosition = new Vector3(Center(z) + (note.DisplayLane - 1) * 3.2f, .70f, z);
-                view.root.transform.rotation = note.IsSpace ? Quaternion.identity : flightCamera.transform.rotation;
+                view.root.transform.localPosition = new Vector3(Center(z) - Center(JudgementZ) + (note.DisplayLane - 1) * 3.2f, TimingHeight, z);
+                // Slightly tilted floor notes keep the music glyph readable and share the circle's center.
+                view.root.transform.rotation = note.IsSpace ? Quaternion.identity : Quaternion.Euler(75, 0, 0);
                 Color color = NoteGlyph.Tint(note.type);
                 view.rim.startColor = view.rim.endColor = color;
                 view.inner.startColor = view.inner.endColor = AriaPalette.Alpha(color, .55f);
@@ -242,27 +239,16 @@ namespace AriaSymphony
         public void Impact(int lane, Judgement judgement, bool rescued = false)
         {
             effects.Impact(lane, judgement, rescued);
-            if (judgement != Judgement.Miss) hitGlow = 1;
         }
+
+        public void ImpactSpace(Judgement judgement, bool rescued = false) => effects.ImpactAt(aircraft.position.x, judgement, rescued);
 
         void BuildTimingTarget()
         {
             timingTarget = new GameObject("TimingTarget").transform;
-            timingTarget.SetParent(transform, false);
-            var outer = Ring("TimingCircle", timingTarget, .92f, materials[4], .045f);
+            timingTarget.SetParent(aircraft, false);
+            var outer = Ring("TimingCircle", timingTarget, 1.02f, materials[4], .055f);
             outer.startColor = outer.endColor = AriaPalette.Alpha(AriaPalette.Ink, .94f);
-            var inner = Ring("TimingCircleDetail", timingTarget, .84f, materials[4], .012f);
-            inner.startColor = inner.endColor = AriaPalette.Alpha(AriaPalette.Ink, .28f);
-            for (int i = 0; i < 4; i++)
-            {
-                float angle = i * Mathf.PI * .5f;
-                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0);
-                var tick = Line("TimingTick" + i, timingTarget, materials[4], .035f);
-                tick.positionCount = 2;
-                tick.SetPosition(0, direction * .98f);
-                tick.SetPosition(1, direction * 1.10f);
-                tick.startColor = tick.endColor = AriaPalette.NoteYellow;
-            }
             timingTarget.gameObject.SetActive(false);
         }
 
@@ -291,9 +277,6 @@ namespace AriaSymphony
                 line.positionCount = 91;
                 trackLines.Add(line);
             }
-            judgementLine = Line("JudgementLine", transform, materials[4], .07f);
-            judgementLine.positionCount = 2;
-            judgementLine.SetPositions(new[] { new Vector3(-5.1f, .08f, JudgementZ), new Vector3(5.1f, .08f, JudgementZ) });
             for (int i = 0; i < 7; i++)
             {
                 var archRoot = new GameObject("OrbitalGate" + i).transform;

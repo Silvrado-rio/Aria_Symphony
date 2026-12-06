@@ -65,7 +65,7 @@ public static class VerifyNoteControls
         Check(icons.Length==6 && icons.Count(icon=>icon.Kind==4)==2, "Expected three controls on each side and two Space legends");
         Check(Enumerable.Range(0,4).All(type=>icons.Count(icon=>icon.Kind==type)==1), "Arrow/music legends are missing");
         Check(icons.All(icon=>icon.GetComponent<CanvasRenderer>()!=null), "Control icons need CanvasRenderers");
-        Check(Math.Abs(world.transform.Find("TimingTarget").position.z-FlightWorld.JudgementZ)<.001f, "Timing circle is not on the judgement plane");
+        Check(Math.Abs(world.transform.Find("Aircraft/TimingTarget").position.z-FlightWorld.JudgementZ)<.001f, "Timing circle is not on the judgement plane");
         game.ShowMenu();
         EditorApplication.isPaused = false;
         return checks+" note-control checks passed: Space in all lanes, wrong keys, duplicate taps, no steering, Auto-note, Encore, legends and target plane.";

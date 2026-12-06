@@ -112,12 +112,12 @@ public static class VerifyVisualPolish
         Assert(sparks.particleCount > 0 && sparks.particleCount <= sparks.main.maxParticles, "Sparks missing or unbounded");
         for (int i = 0; i < 12; i++) world.Render(.1f, 15, 1, false, 0);
         Assert(sparks.particleCount == 0, "Impact particles did not expire");
-        Assert(!world.GetComponentsInChildren<LineRenderer>(true).Any(x => x.name.StartsWith("HitWave") && x.gameObject.activeSelf), "Impact rings did not expire");
+        Assert(!world.GetComponentsInChildren<LineRenderer>(true).Any(x => x.name.StartsWith("HitWave")), "Extra impact rings compete with the timing circle");
         game.StartRun();
         Assert(sparks.particleCount == 0, "Restart kept previous sparks");
         Assert(!world.GetComponentsInChildren<LineRenderer>(true).Any(x => x.name.StartsWith("SkillOrbit") && x.gameObject.activeSelf), "Restart kept skill aura");
         Assert(game.Session.Resolved == 0 && game.Session.Score == 0, "Restart kept previous results");
-        return "9 effect checks passed: fixed object/system count, score isolation, bounded sparks, expiry, clean restart and aura reset.";
+        return "9 effect checks passed: fixed object/system count, score isolation, bounded sparks, expiry, no extra hit rings, clean restart and aura reset.";
     }
 
     public static async Task<string> CheckPause()

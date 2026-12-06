@@ -67,7 +67,7 @@ Rank rendah tidak menghentikan lagu. Rancangan awal memungkinkan pemain mengikut
 - Layar tidak menampilkan timestamp, waktu kedatangan not, atau hitung mundur untuk menekan not.
 - Sistem tetap menggunakan waktu ketukan dari audio untuk menilai input. Acuan internal ini tidak ditampilkan sebagai petunjuk waktu numerik.
 
-Versi ini memiliki lima jenis not: J, K, panah kiri/A, panah kanan/D, dan garis Spasi. Lingkaran timing di depan pesawat menunjukkan bidang penekanan. J/K memakai ikon musik di dalam lingkaran hijau/biru. Petunjuk kiri berisi A/D/Spasi dan petunjuk kanan berisi Spasi/J/K. Not tahan dan not bersamaan belum termasuk lingkup.
+Versi ini memiliki lima jenis not: J, K, panah kiri/A, panah kanan/D, dan garis Spasi. Satu lingkaran putih mendatar di bawah-depan pesawat selalu mengikuti pergeserannya dan menunjukkan waktu penekanan bagi semua not, termasuk garis Spasi. Kamera dinaikkan agar lingkaran terlihat; tidak ada lingkaran tetap di jalur maupun garis putih melintang. J/K memakai ikon musik di dalam lingkaran hijau/biru. Petunjuk kiri berisi A/D/Spasi dan petunjuk kanan berisi Spasi/J/K. Not tahan dan not bersamaan belum termasuk lingkup.
 
 ## 5 Musik dan perubahan kecepatan
 
