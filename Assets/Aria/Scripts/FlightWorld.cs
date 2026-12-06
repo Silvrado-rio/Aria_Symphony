@@ -14,7 +14,11 @@ namespace AriaSymphony
         readonly List<LineRenderer> trackLines = new List<LineRenderer>();
         readonly List<Transform> arches = new List<Transform>();
         readonly List<Transform> trails = new List<Transform>();
-        readonly List<Pulse> pulses = new List<Pulse>();
+        readonly List<Transform> pylons = new List<Transform>();
+        readonly List<LineRenderer> engineLines = new List<LineRenderer>();
+        readonly List<Transform> flaps = new List<Transform>();
+        FlightEffects effects;
+        Transform planetOrbit;
         NoteView[] noteViews;
         Transform aircraft;
         Transform engines;
@@ -28,6 +32,8 @@ namespace AriaSymphony
         float aircraftX;
         float boostBlend;
         float lastPlaneX;
+        float flightClock;
+        float hitGlow;
         public float LanePosition => aircraftX / 3.2f + 1;
         public float VisualSpeed => visualSpeed;
         public Camera FlightCamera => flightCamera;
@@ -39,14 +45,15 @@ namespace AriaSymphony
             public LineRenderer inner;
             public TextMeshPro label;
             public LineRenderer arrow;
+            public LineRenderer halo;
+            public LineRenderer stem;
         }
         static readonly Vector3[] LeftArrow = { new Vector3(.08f,.32f,0), new Vector3(-.30f,0,0), new Vector3(.08f,-.32f,0), new Vector3(-.30f,0,0), new Vector3(.48f,0,0) };
         static readonly Vector3[] RightArrow = { new Vector3(-.08f,.32f,0), new Vector3(.30f,0,0), new Vector3(-.08f,-.32f,0), new Vector3(.30f,0,0), new Vector3(-.48f,0,0) };
-        sealed class Pulse { public Transform root; public float age; public LineRenderer rim; }
 
         public void Initialize()
         {
-            if (materials == null || materials.Length < 9 || flightCamera == null || font == null)
+            if (materials == null || materials.Length < 11 || flightCamera == null || font == null)
                 throw new InvalidOperationException("FlightWorld belum dikonfigurasi oleh scene builder.");
             runwayProperties = new MaterialPropertyBlock();
             BuildRunway();
@@ -54,12 +61,7 @@ namespace AriaSymphony
             BuildSpace();
             noteViews = new NoteView[40];
             for (int i = 0; i < noteViews.Length; i++) noteViews[i] = BuildNote(i);
-            for (int i = 0; i < 8; i++)
-            {
-                var ring = Ring("Impact" + i, transform, 1, materials[4], .055f);
-                ring.gameObject.SetActive(false);
-                pulses.Add(new Pulse { root = ring.transform, rim = ring, age = 10 });
-            }
+            effects = new FlightEffects(transform, aircraft, flightCamera, materials[4], materials[9]);
         }
 
         public void ResetFlight()
@@ -68,9 +70,14 @@ namespace AriaSymphony
             aircraftX = 0;
             lastPlaneX = 0;
             visualSpeed = 15;
+            boostBlend = hitGlow = 0;
+            effects.Reset();
             foreach (var view in noteViews) view.root.SetActive(false);
-            foreach (var pulse in pulses) pulse.root.gameObject.SetActive(false);
         }
+
+        public void SetSkillVisuals(RhythmSession session, double time) => effects.SetSkill(session, time);
+
+        public void ClearFeedback() { effects.Reset(); hitGlow = 0; }
 
         float Center(float z) => Mathf.Sin((travel + z) * .008f) * Mathf.SmoothStep(0, 1, z / 110f) * 8;
 
@@ -79,12 +86,26 @@ namespace AriaSymphony
             visualSpeed = Mathf.Lerp(visualSpeed, targetSpeed, 1 - Mathf.Exp(-delta * 3.5f));
             boostBlend = Mathf.Lerp(boostBlend, boosted ? 1 : 0, 1 - Mathf.Exp(-delta * 3));
             travel += visualSpeed * delta;
+            flightClock += delta;
+            hitGlow = Mathf.Max(0, hitGlow - delta * 4);
             aircraftX = Mathf.Lerp(aircraftX, (lane - 1) * 3.2f, 1 - Mathf.Exp(-delta * 14));
             float bank = Mathf.Clamp((aircraftX - lastPlaneX) / Mathf.Max(delta, .001f) * -1.8f, -24, 24);
             lastPlaneX = aircraftX;
-            aircraft.localPosition = new Vector3(aircraftX, .55f + Mathf.Sin(travel * .12f) * .035f, 0);
-            aircraft.localRotation = Quaternion.Slerp(aircraft.localRotation, Quaternion.Euler(0, 0, bank), 1 - Mathf.Exp(-delta * 10));
-            engines.localScale = new Vector3(1, 1, 1 + (visualSpeed - 15) * .045f + boostBlend * .7f);
+            aircraft.localPosition = new Vector3(aircraftX, .55f + Mathf.Sin(flightClock * 2.2f) * .045f, 0);
+            aircraft.localRotation = Quaternion.Slerp(aircraft.localRotation, Quaternion.Euler(-boostBlend * 2 + Mathf.Sin(flightClock * 1.7f) * .65f, bank * -.12f, bank), 1 - Mathf.Exp(-delta * 10));
+            engines.localScale = new Vector3(1, 1, 1 + Mathf.Max(0, visualSpeed - 15) * .035f + boostBlend * .8f + musicPulse * .08f);
+            for (int i = 0; i < flaps.Count; i++)
+                flaps[i].localRotation = Quaternion.Euler(Mathf.Abs(bank) * .35f + (i == 0 ? bank : -bank) * .4f, 0, 0);
+            foreach (var flame in engineLines)
+            {
+                for (int i = 0; i < flame.positionCount; i++)
+                {
+                    float t = i / (float)(flame.positionCount - 1);
+                    flame.SetPosition(i, new Vector3(Mathf.Sin(flightClock * 29 + i * 1.7f) * t * .035f, Mathf.Cos(flightClock * 24 + i) * t * .025f, -t * 2.1f));
+                }
+                flame.startColor = AriaPalette.Alpha(Color.Lerp(AriaPalette.Cyan, AriaPalette.Violet, boostBlend) * 1.8f, .9f);
+                flame.endColor = AriaPalette.Alpha(AriaPalette.Cyan, 0);
+            }
 
             flightCamera.transform.localPosition = Vector3.Lerp(new Vector3(aircraftX * .10f, 6.9f, -13.2f), new Vector3(aircraftX * .06f, 7.8f, -16.5f), boostBlend);
             flightCamera.transform.rotation = Quaternion.LookRotation(new Vector3(0, .4f, 28) - flightCamera.transform.position);
@@ -102,14 +123,25 @@ namespace AriaSymphony
             runway.vertices = runwayVertices;
             runway.RecalculateBounds();
             runwayProperties.SetFloat("_Travel",travel);
+            runwayProperties.SetFloat("_Lane",LanePosition);
+            runwayProperties.SetFloat("_Pulse",musicPulse);
+            runwayProperties.SetFloat("_Boost",boostBlend);
             runwayRenderer.SetPropertyBlock(runwayProperties);
+            judgementLine.startColor = judgementLine.endColor = Color.Lerp(AriaPalette.Cyan, AriaPalette.Gold, hitGlow);
+            judgementLine.widthMultiplier = .035f + hitGlow * .045f;
 
             for (int i = 0; i < arches.Count; i++)
             {
-                float z = 12 + Mathf.Repeat(i * 24 - travel * .55f, 168);
+                float z = -8 + Mathf.Repeat(i * 32 - travel, 224);
                 arches[i].localPosition = new Vector3(Center(z), -.05f, z);
                 arches[i].localScale = Vector3.one * (1 + musicPulse * .012f);
             }
+            for (int i = 0; i < pylons.Count; i++)
+            {
+                float z = -12 + Mathf.Repeat((i / 2) * 14 - travel, 224);
+                pylons[i].localPosition = new Vector3(Center(z) + (i % 2 == 0 ? -6.4f : 6.4f), -.25f, z);
+            }
+            planetOrbit.localRotation = Quaternion.Euler(62, -18, 12 + flightClock * .18f);
             for (int i = 0; i < trails.Count; i++)
             {
                 var p = trails[i].localPosition;
@@ -117,15 +149,7 @@ namespace AriaSymphony
                 p.x = Center(p.z) + (i % 2 == 0 ? -1 : 1) * (7 + (i % 5) * 2.2f);
                 trails[i].localPosition = p;
             }
-            for (int i = 0; i < pulses.Count; i++)
-            {
-                var pulse = pulses[i];
-                if (!pulse.root.gameObject.activeSelf) continue;
-                pulse.age += delta;
-                if (pulse.age > .45f) { pulse.root.gameObject.SetActive(false); continue; }
-                pulse.root.localScale = Vector3.one * (1 + pulse.age * 5);
-                pulse.rim.startColor = pulse.rim.endColor = AriaPalette.Alpha(pulse.rim.startColor, 1 - pulse.age / .45f);
-            }
+            effects.Render(delta, visualSpeed, LanePosition, boostBlend, musicPulse);
         }
 
         public void ShowNotes(SongChart chart, Judgement[] results, double songTime)
@@ -143,7 +167,12 @@ namespace AriaSymphony
                 view.root.transform.rotation = flightCamera.transform.rotation;
                 Color color = note.IsDirection ? AriaPalette.Gold : note.type == 0 ? AriaPalette.Mint : AriaPalette.Cyan;
                 view.rim.startColor = view.rim.endColor = color * 1.5f;
-                view.inner.startColor = view.inner.endColor = AriaPalette.Alpha(color, .48f);
+                view.inner.startColor = view.inner.endColor = AriaPalette.Alpha(color, .55f);
+                float near = 1 - Mathf.Clamp01((float)distanceInTime / 1.3f);
+                view.halo.startColor = view.halo.endColor = AriaPalette.Alpha(color, .10f + near * .16f);
+                view.halo.transform.localScale = Vector3.one * (1.25f - near * .18f);
+                view.stem.startColor = AriaPalette.Alpha(color, .45f);
+                view.stem.endColor = AriaPalette.Alpha(color, 0);
                 view.label.text = note.IsDirection ? "" : note.type == 0 ? "J" : "K";
                 view.label.color = color;
                 view.arrow.gameObject.SetActive(note.IsDirection);
@@ -160,20 +189,10 @@ namespace AriaSymphony
 
         public void HideNotes() { foreach (var view in noteViews) view.root.SetActive(false); }
 
-        public void Impact(int lane, Judgement judgement)
+        public void Impact(int lane, Judgement judgement, bool rescued = false)
         {
-            foreach (var pulse in pulses)
-            {
-                if (pulse.root.gameObject.activeSelf) continue;
-                pulse.root.position = new Vector3((lane - 1) * 3.2f, .85f, 0);
-                pulse.root.rotation = flightCamera.transform.rotation;
-                pulse.root.localScale = Vector3.one;
-                pulse.age = 0;
-                Color color = judgement == Judgement.Miss ? AriaPalette.Rose : judgement == Judgement.Perfect ? AriaPalette.Gold : AriaPalette.Cyan;
-                pulse.rim.startColor = pulse.rim.endColor = color * 1.5f;
-                pulse.root.gameObject.SetActive(true);
-                break;
-            }
+            effects.Impact(lane, judgement, rescued);
+            if (judgement != Judgement.Miss) hitGlow = 1;
         }
 
         void BuildRunway()
@@ -187,6 +206,7 @@ namespace AriaSymphony
                 tris[t + 3] = a + 1; tris[t + 4] = a + 2; tris[t + 5] = a + 3;
             }
             runway = new Mesh { name = "OrbitalRunway" };
+            runway.MarkDynamic();
             runway.vertices = runwayVertices;
             runway.triangles = tris;
             var uv = new Vector2[182];
@@ -196,7 +216,7 @@ namespace AriaSymphony
             runwayRenderer=MeshObject("OrbitalRunway", runway, materials[0], transform).GetComponent<Renderer>();
             for (int i = 0; i < 4; i++)
             {
-                var line = Line("RunwayLine" + i, transform, i == 0 || i == 3 ? materials[2] : materials[3], i == 0 || i == 3 ? .13f : .045f);
+                var line = Line("RunwayLine" + i, transform, i == 0 || i == 3 ? materials[2] : materials[3], i == 0 || i == 3 ? .085f : .025f);
                 line.positionCount = 91;
                 trackLines.Add(line);
             }
@@ -205,10 +225,29 @@ namespace AriaSymphony
             judgementLine.SetPositions(new[] { new Vector3(-5.1f, .08f, 0), new Vector3(5.1f, .08f, 0) });
             for (int i = 0; i < 7; i++)
             {
-                var arch = Line("OrbitalGate" + i, transform, i % 2 == 0 ? materials[3] : materials[2], .07f);
-                arch.positionCount = 4;
-                arch.SetPositions(new[] { new Vector3(-5.9f, .1f, 0), new Vector3(-5.9f, 5.7f, 0), new Vector3(5.9f, 5.7f, 0), new Vector3(5.9f, .1f, 0) });
-                arches.Add(arch.transform);
+                var archRoot = new GameObject("OrbitalGate" + i).transform;
+                archRoot.SetParent(transform, false);
+                var points = new[] { new Vector3(-6.2f,-.4f,0), new Vector3(-6.2f,5,0), new Vector3(-3.5f,7.4f,0), new Vector3(3.5f,7.4f,0), new Vector3(6.2f,5,0), new Vector3(6.2f,-.4f,0) };
+                var structure = Line("GateFrame", archRoot, materials[1], .30f);
+                structure.positionCount = points.Length;
+                structure.SetPositions(points);
+                var edge = Line("GateLight", archRoot, materials[4], .025f);
+                edge.positionCount = points.Length;
+                edge.SetPositions(points);
+                edge.startColor = edge.endColor = AriaPalette.Alpha(i % 2 == 0 ? AriaPalette.Violet : AriaPalette.Cyan, .55f);
+                arches.Add(archRoot);
+            }
+            for (int i = 0; i < 32; i++)
+            {
+                var pylon = new GameObject("RunwayBeacon" + i).transform;
+                pylon.SetParent(transform, false);
+                var frame = Line("Beacon", pylon, materials[1], .20f);
+                frame.positionCount = 3;
+                frame.SetPositions(new[] { new Vector3(0,-1.2f,0), Vector3.zero, new Vector3(i % 2 == 0 ? -.55f : .55f,.3f,0) });
+                var tip = Line("BeaconLight", pylon, materials[2], .08f);
+                tip.positionCount = 2;
+                tip.SetPositions(new[] { new Vector3(0,.02f,0), new Vector3(i % 2 == 0 ? -.5f : .5f,.3f,0) });
+                pylons.Add(pylon);
             }
         }
 
@@ -229,6 +268,55 @@ namespace AriaSymphony
                 new Vector3(.3f,.12f,-.65f), new Vector3(.16f,.12f,-1.05f), new Vector3(1.0f,.16f,-1.45f)
             }, new[] {0,2,1,3,5,4,6,8,7,9,11,10});
             MeshObject("SweptWings", wing, materials[7], aircraft);
+            // Give the wings a visible edge instead of a single paper-thin face.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var a = new Vector3(0,.02f,.85f);
+                var b = new Vector3(side*2,-.04f,-.85f);
+                var c = new Vector3(side*.48f,.04f,-.53f);
+                var depth = new Vector3(0,-.10f,0);
+                MeshObject("WingStructure", MeshFrom(new[] { a,b,c,a+depth,b+depth,c+depth },
+                    new[] {3,5,4,0,3,4,0,4,1,1,4,5,1,5,2,2,5,3,2,3,0}), materials[7], aircraft);
+                var podVertices = new Vector3[16];
+                var podTriangles = new int[8*6];
+                for (int section = 0; section < 2; section++)
+                for (int i = 0; i < 8; i++)
+                {
+                    float angle = i * Mathf.PI / 4;
+                    float radius = section == 0 ? .20f : .14f;
+                    podVertices[section*8+i] = new Vector3(side*.55f+Mathf.Cos(angle)*radius, .06f+Mathf.Sin(angle)*radius, section == 0 ? -.20f : -1.12f);
+                }
+                for (int i = 0; i < 8; i++)
+                {
+                    int next = (i+1)%8, t = i*6;
+                    podTriangles[t]=i; podTriangles[t+1]=next; podTriangles[t+2]=i+8;
+                    podTriangles[t+3]=next; podTriangles[t+4]=next+8; podTriangles[t+5]=i+8;
+                }
+                MeshObject("EngineHousing", MeshFrom(podVertices,podTriangles), materials[7], aircraft);
+            }
+            // Dark insets and a second silhouette layer make the ceramic wings readable in motion.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                MeshObject("WingInset", MeshFrom(new[] {
+                    new Vector3(side*.45f,.065f,.10f), new Vector3(side*1.62f,.015f,-.78f),
+                    new Vector3(side*.62f,.075f,-.54f)
+                }, new[] {0,1,2}), materials[8], aircraft);
+                MeshObject("VerticalStabilizer", MeshFrom(new[] {
+                    new Vector3(side*.45f,.08f,-.55f), new Vector3(side*.72f,.64f,-.92f),
+                    new Vector3(side*.69f,.12f,-1.34f), new Vector3(side*.49f,.05f,-1.21f)
+                }, new[] {0,1,2,0,2,3}), materials[7], aircraft);
+                var flap = new GameObject("Aileron").transform;
+                flap.SetParent(aircraft, false);
+                flap.localPosition = new Vector3(side*.95f,0,-.70f);
+                MeshObject("AileronSurface", MeshFrom(new[] {
+                    Vector3.zero, new Vector3(side*.8f,-.02f,-.1f), new Vector3(side*.25f,-.02f,-.31f)
+                }, new[] {0,1,2}), materials[1], flap);
+                flaps.Add(flap);
+                var intake = Line("IntakeLight", aircraft, materials[4], .045f);
+                intake.positionCount = 2;
+                intake.SetPositions(new[] { new Vector3(side*.40f,.12f,-.30f), new Vector3(side*.68f,.10f,-.82f) });
+                intake.startColor = intake.endColor = AriaPalette.Cyan;
+            }
             var canopy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             canopy.name = "CyanCanopy";
             canopy.transform.SetParent(aircraft, false);
@@ -236,6 +324,9 @@ namespace AriaSymphony
             canopy.transform.localScale = new Vector3(.36f,.30f,.92f);
             Destroy(canopy.GetComponent<Collider>());
             canopy.GetComponent<Renderer>().sharedMaterial = materials[8];
+            var spine = Line("DorsalSignal", aircraft, materials[2], .025f);
+            spine.positionCount = 3;
+            spine.SetPositions(new[] { new Vector3(0,.19f,1.72f), new Vector3(0,.45f,-.52f), new Vector3(0,.19f,-1.07f) });
             for (int side = -1; side <= 1; side += 2)
             {
                 var edge = Line("WingLight", aircraft, materials[2], .035f);
@@ -246,10 +337,13 @@ namespace AriaSymphony
             engines.SetParent(aircraft, false);
             for (int side = -1; side <= 1; side += 2)
             {
-                var flame = Line("IonTrail", engines, materials[2], .16f);
-                flame.positionCount = 2;
-                flame.SetPositions(new[] { new Vector3(side * .28f,.02f,-.85f), new Vector3(side * .28f,-.02f,-3.1f) });
-                flame.startWidth = .18f; flame.endWidth = .01f;
+                var nozzle = Ring("EngineNozzle", aircraft, .15f, materials[2], .045f);
+                nozzle.transform.localPosition = new Vector3(side*.55f,.06f,-1.05f);
+                var flame = Line("IonTrail", engines, materials[4], .17f);
+                flame.transform.localPosition = new Vector3(side*.55f,.06f,-1.05f);
+                flame.positionCount = 9;
+                flame.startWidth = .17f; flame.endWidth = 0;
+                engineLines.Add(flame);
             }
         }
 
@@ -258,7 +352,7 @@ namespace AriaSymphony
             var random = new System.Random(912);
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
-            for (int i = 0; i < 400; i++)
+            for (int i = 0; i < 650; i++)
             {
                 float x = (float)(random.NextDouble() * 300 - 150);
                 float y = (float)(random.NextDouble() * 100 + 6);
@@ -272,14 +366,33 @@ namespace AriaSymphony
             var planet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             planet.name = "VioletPlanet";
             planet.transform.SetParent(transform, false);
-            planet.transform.localPosition = new Vector3(39, 30, 145);
-            planet.transform.localScale = Vector3.one * 22;
+            planet.transform.localPosition = new Vector3(42, 34, 155);
+            planet.transform.localScale = Vector3.one * 36;
             Destroy(planet.GetComponent<Collider>());
             planet.GetComponent<Renderer>().sharedMaterial = materials[6];
-            var orbit = Ring("PlanetOrbit", transform, 20, materials[3], .11f);
-            orbit.transform.localPosition = planet.transform.localPosition;
-            orbit.transform.localRotation = Quaternion.Euler(65, 15, 18);
-            for (int i = 0; i < 32; i++)
+            var atmosphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            atmosphere.name = "PlanetAtmosphere";
+            atmosphere.transform.SetParent(planet.transform, false);
+            atmosphere.transform.localScale = Vector3.one * 1.045f;
+            Destroy(atmosphere.GetComponent<Collider>());
+            atmosphere.GetComponent<Renderer>().sharedMaterial = materials[10];
+            planetOrbit = new GameObject("PlanetRings").transform;
+            planetOrbit.SetParent(transform, false);
+            planetOrbit.localPosition = planet.transform.localPosition;
+            for (int i = 0; i < 5; i++)
+            {
+                var orbit = Ring("OrbitalDust" + i, planetOrbit, 24 + i * .8f, materials[4], i == 0 ? .30f : .10f);
+                orbit.startColor = orbit.endColor = AriaPalette.Alpha(i % 2 == 0 ? AriaPalette.Violet : AriaPalette.Cyan, .16f - i * .018f);
+            }
+            // Distant musical arcs frame the horizon without crossing the input corridor.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var arc = Ring("HorizonArc", transform, 48, materials[4], .065f);
+                arc.transform.localPosition = new Vector3(side * 92, 12, 210);
+                arc.transform.localRotation = Quaternion.Euler(0, side * 38, 0);
+                arc.startColor = arc.endColor = AriaPalette.Alpha(AriaPalette.Violet, .25f);
+            }
+            for (int i = 0; i < 48; i++)
             {
                 var streak = Line("SpeedStreak" + i, transform, i % 3 == 0 ? materials[3] : materials[2], .018f);
                 streak.positionCount = 2;
@@ -295,6 +408,10 @@ namespace AriaSymphony
             root.transform.SetParent(transform, false);
             var outer = Ring("SignalRing", root.transform, .66f, materials[4], .08f);
             var inner = Ring("SignalDetail", root.transform, .49f, materials[4], .018f);
+            var halo = Ring("ApproachHalo", root.transform, .80f, materials[4], .024f);
+            var stem = Line("SignalTrail", root.transform, materials[4], .025f);
+            stem.positionCount = 2;
+            stem.SetPositions(new[] {new Vector3(0,-.68f,0),new Vector3(0,-1.38f,0)});
             var arrow = Line("DirectionArrow",root.transform,materials[4],.095f);
             arrow.positionCount=5;
             arrow.gameObject.SetActive(false);
@@ -307,7 +424,7 @@ namespace AriaSymphony
             label.rectTransform.sizeDelta = new Vector2(1.2f,1.2f);
             label.text = "J";
             root.SetActive(false);
-            return new NoteView { root = root, rim = outer, inner = inner, label = label, arrow=arrow };
+            return new NoteView { root = root, rim = outer, inner = inner, label = label, arrow=arrow, halo=halo, stem=stem };
         }
 
         Mesh MeshFrom(Vector3[] vertices, int[] triangles)

@@ -20,6 +20,7 @@ public static class Playthrough
     {
         game=UnityEngine.Object.FindAnyObjectByType<FlightGame>();
         if(game==null || !EditorApplication.isPlaying) throw new Exception("Enter Play Mode first.");
+        Directory.CreateDirectory("Temp/UIReview");
         game.ShowMenu();
         game.SelectCharacter(character);
         game.SelectDifficulty(difficulty);
