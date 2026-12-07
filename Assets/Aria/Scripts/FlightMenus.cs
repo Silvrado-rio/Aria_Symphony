@@ -170,6 +170,7 @@ namespace AriaSymphony
             MenuPage=page;
             dashboardPage.SetActive(page=="Dashboard");songPage.SetActive(page=="Song");pilotPage.SetActive(page=="Pilots");
             RefreshSongDetails();
+            owner.PlayMenuMusic(page != "Dashboard");
         }
         void RefreshSongDetails()
         {

@@ -46,3 +46,8 @@ Initial inspection: 30 November 2026, base commit `c3fb4fd`.
 - All successful grades now share thin short yellow sparks; Miss stays rose. Particle pool and manual clock remain bounded. `FlightEffects` overrides spark renderer brightness through MaterialPropertyBlock, so no material instance or exhaust-color change is needed.
 - `build_song_charts.py` estimates beat/onset anchors and calls the phrase arranger. It never touches the original two charts. `arrange_phrases.py` must protect free route changes during Space conversion. `verify_charts.py` recursively checks all six charts and uses each chart's own half-beat duration.
 - `VerifySongLibrary.Run` covers all songs/difficulties/skills, decoded samples, selection metadata, distinct record keys and the hit-to-reward integration. `.Audio` checks live playback/pause/resume; `.Stage` is visual-only. See Docs/SongLibrary.md and Validation-SongLibrary.json for exact limits.
+
+## Menu audio and previews (7 December 2026)
+
+- `FlightGame.PlayMenuMusic` reuses the music source for the collection instrumental or selected song preview. `FlightUI.ShowMenuPage` selects the mode; difficulty/pilot changes preserve the same clip's position. Preview loops a 25-second segment with short fades, at 55% of saved Music volume. StartRun always resets gain, looping and sample position before scheduling the original chart clock.
+- Audio/MenuMagicSpace is CodeManu's CC0 instrumental; Audio/NoteHit is a 120 ms edit of Kenney's CC0 confirmation chime. `Resolve` emits the latter once per successful final result, through the existing Effects volume. Resources assets must not be destroyed as temporary synthesized clips. Credits: Docs/AudioCredits.md; live audio verification: AgentScripts/VerifyMenuAudio.cs.

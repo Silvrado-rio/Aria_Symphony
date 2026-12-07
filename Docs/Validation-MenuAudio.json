@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-07",
+  "baseCommit": "1d3965d",
+  "unity": "6000.6.11f1",
+  "checks": {
+    "liveAudio": 45,
+    "songLibrary": 117,
+    "holdRules": 17,
+    "rhythmRules": 42,
+    "total": 221
+  },
+  "scope": "Live Editor audio output samples and navigation, plus synthetic chart traversals. No new human listening review or uninterrupted full-song playthrough.",
+  "builds": {
+    "windows": {
+      "buildId": "build_2a43a21a81e0",
+      "result": "Succeeded",
+      "platform": "StandaloneWindows64",
+      "buildTimeMs": 70603,
+      "totalErrors": 0,
+      "totalWarnings": 500,
+      "totalSizeBytes": 156094099,
+      "newAudioIncluded": true
+    },
+    "linux": {
+      "buildId": "build_0119b13a1c38",
+      "result": "Succeeded",
+      "platform": "StandaloneLinux64",
+      "buildTimeMs": 70229,
+      "totalErrors": 0,
+      "totalWarnings": 978,
+      "totalSizeBytes": 161745554,
+      "newAudioIncluded": true
+    }
+  },
+  "packages": {
+    "windows": {
+      "path": "Builds\\AriaSymphony-Windows-Release-2026-12-07.zip",
+      "entries": 201,
+      "sizeBytes": 70339497,
+      "integrity": "passed",
+      "fileSizesMatchBuild": true
+    },
+    "linux": {
+      "path": "Builds\\AriaSymphony-Linux-Release-2026-12-07.zip",
+      "entries": 194,
+      "sizeBytes": 66040709,
+      "integrity": "passed",
+      "fileSizesMatchBuild": true,
+      "executableBit": true
+    }
+  },
+  "native": {
+    "windows": {
+      "alive": true,
+      "responding": true,
+      "detectedExceptions": 0,
+      "scope": "15-second graphics-enabled startup only"
+    },
+    "linux": {
+      "scope": "Bounded 15-second WSL graphics startup, explicitly terminated by timeout. Native desktop input/audio/performance unverified.",
+      "openGL45": true,
+      "audioDriver": "nosound",
+      "detectedExceptions": 0
+    }
+  },
+  "originalChartsUnchanged": true,
+  "runtimeDependenciesAdded": false,
+  "delivery": "Local Windows and Linux ZIPs dated 2026-12-07 now contain menu audio, previews and the hit chime. GitHub Release binaries have not been replaced.",
+  "console": {
+    "errors": 0,
+    "warnings": 88,
+    "compilationFailed": false,
+    "note": "Build warning totals mainly concern installed AI Inference/Sentis compute shaders; no packages changed or warnings suppressed."
+  }
+}
