@@ -59,6 +59,8 @@ Dashboard menampilkan tiga piringan berputar dengan sampul yang diberikan penggu
 
 Halaman koleksi memutar instrumental **Magic Space**. Detail lagu memutar cuplikan 25 detik dari lagu yang dipilih; memilih kesulitan atau pilot tidak mengulang cuplikan. Mulai Terbang selalu memulai lagu dari awal. Hit/Good/Perfect memberi bunyi chime pendek 120 ms. Volume musik menu/preview mengikuti pengaturan Musik, sedangkan bunyi hit mengikuti Efek. Sumber audio CC0 tercatat di `Docs/AudioCredits.md`; alur dan pengujiannya ada di `Docs/MenuAudio.md`.
 
+Tombol informasi **i** berbentuk bulat. Panelnya berisi petunjuk kontrol, nama dan NIM ketiga pembuat, serta disclaimer **Dalam pembuatan game ini dibantu dengan AI**. Lihat `Docs/AboutCredits.md`.
+
 Efek dan Spasi tahan mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan terbaru mengurangi kepadatan chart dan menambahkan pasangan not setengah ketukan; tempo audio, aturan skor, dan parameter skill tetap. Detail menu/tahan ada di `Docs/OrbitalMenuHolds.md`, dan tambahan lagu/percikan ada di `Docs/SongLibrary.md`. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
 
 ## Pilot dan skill

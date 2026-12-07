@@ -6,7 +6,7 @@ namespace AriaSymphony
     // Bounded vector geometry for the orbital backdrop, record grooves and circular artwork.
     public sealed class OrbitalGraphic : MaskableGraphic
     {
-        public enum Style { Backdrop, Record, Artwork }
+        public enum Style { Backdrop, Record, Artwork, Information }
         public Style style;
         public Texture2D artwork;
         public override Texture mainTexture => artwork != null ? artwork : Texture2D.whiteTexture;
@@ -19,6 +19,12 @@ namespace AriaSymphony
             Rect r = rectTransform.rect;
             Vector2 c = r.center;
             float radius = Mathf.Min(r.width,r.height)*.49f;
+            if(style==Style.Information)
+            {
+                Disc(mesh,c,radius,new Color(.035f,.027f,.09f,.92f),false);
+                Ring(mesh,c,radius-1,1.5f,new Color(.80f,.74f,.90f));
+                return;
+            }
             if(style==Style.Artwork) { Disc(mesh,c,radius,Color.white,true,(float)artwork.height/artwork.width); return; }
             if(style==Style.Record)
             {

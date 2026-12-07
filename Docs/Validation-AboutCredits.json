@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-07",
+  "baseCommit": "d2998e1",
+  "scope": "Information button and creator/disclosure modal only",
+  "ui": {
+    "circularButton": [
+      56,
+      56
+    ],
+    "creatorDisclosureStrings": 7,
+    "openCloseCycles": 3,
+    "textOverflow": false,
+    "visuallyInspectedResolutions": [
+      [
+        1600,
+        900
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "menuMusicPlaying": true
+  },
+  "builds": {
+    "windows": {
+      "buildId": "build_ce19a9656ca6",
+      "result": "Succeeded",
+      "platform": "StandaloneWindows64",
+      "buildTimeMs": 54598,
+      "totalErrors": 0,
+      "totalWarnings": 500,
+      "totalSizeBytes": 156095635
+    },
+    "linux": {
+      "buildId": "build_19cf54096491",
+      "result": "Succeeded",
+      "platform": "StandaloneLinux64",
+      "buildTimeMs": 32680,
+      "totalErrors": 0,
+      "totalWarnings": 978,
+      "totalSizeBytes": 161747090
+    }
+  },
+  "packages": {
+    "windows": {
+      "path": "Builds\\AriaSymphony-Windows-Release-2026-12-07.zip",
+      "entries": 201,
+      "bytes": 70340150,
+      "integrity": "passed",
+      "fileSizesMatchBuild": true,
+      "creditsInRuntimeAssembly": true
+    },
+    "linux": {
+      "path": "Builds\\AriaSymphony-Linux-Release-2026-12-07.zip",
+      "entries": 194,
+      "bytes": 66041347,
+      "integrity": "passed",
+      "fileSizesMatchBuild": true,
+      "linuxExecutable": true,
+      "creditsInRuntimeAssembly": true
+    }
+  },
+  "nativeWindows": {
+    "alive": true,
+    "responding": true,
+    "exceptions": 0,
+    "scope": "15-second graphics-enabled startup only"
+  },
+  "audioRecheck": {
+    "liveOutputAssertionPassed": false,
+    "details": "The existing optional VerifyMenuAudio.Run attempt returned zero GetOutputData samples in this batch Editor session. A follow-up probe found nonzero decoded clip data, advancing song time, active playback/source/listener and no mute. Audible output was not reverified in this session; no audio playback code changed."
+  },
+  "console": {
+    "compilationFailed": false,
+    "currentErrors": 0,
+    "currentWarnings": 1
+  },
+  "releaseTag": "v2026.12.07.1",
+  "preservedLocalChange": "Original empty preloadedAssets retained outside feature commit"
+}

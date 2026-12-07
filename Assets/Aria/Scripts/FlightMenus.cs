@@ -60,7 +60,13 @@ namespace AriaSymphony
             pilotPage=Panel(menu.transform,"PilotSelection",0,0,1600,900,Color.clear);
             MenuHeader(dashboardPage.transform,"","SOAR TO THE BEAT  /  PILIH LAGU");
             Button(dashboardPage.transform,"PENGATURAN",1140,34,240,48,Night,AriaPalette.Ink,17).onClick.AddListener(()=>settingsPage.SetActive(true));
-            Button(dashboardPage.transform,"i",1396,34,64,48,Night).onClick.AddListener(()=>informationPage.SetActive(true));
+            var informationButton=Button(dashboardPage.transform,"i",1400,30,56,56,Night,AriaPalette.Ink,24);
+            informationButton.gameObject.name="InformationButton";
+            informationButton.GetComponent<UnityEngine.UI.Image>().color=Color.clear;
+            var informationCircle=Orbital(informationButton.transform,"InformationCircle",0,0,56,OrbitalGraphic.Style.Information);
+            informationCircle.transform.SetAsFirstSibling();
+            informationButton.targetGraphic=informationCircle;
+            informationButton.onClick.AddListener(()=>informationPage.SetActive(true));
             Button(dashboardPage.transform,"KELUAR",1476,34,90,48,Night,AriaPalette.Ink,14).onClick.AddListener(Application.Quit);
             for(int i=0;i<owner.SongCount;i++)
             {
@@ -133,9 +139,22 @@ namespace AriaSymphony
             Text(settingsPage.transform,"EFEK",450,436,250,34,19,AriaPalette.Muted);effectsVolume=VolumeSlider(settingsPage.transform,760,439,380);
             Button(settingsPage.transform,"SELESAI",560,560,480,60,Orchid,AriaPalette.Space,22).onClick.AddListener(()=>settingsPage.SetActive(false));
             informationPage=Panel(menu.transform,"InformationModal",0,0,1600,900,new Color(.015f,.01f,.04f,.96f));
-            Text(informationPage.transform,"TEMUKAN IRAMAMU",400,232,800,64,40,AriaPalette.Ink,FontStyles.Bold);
-            Text(informationPage.transform,"A / D : arahkan pesawat dan ambil panah\nJ : pick hijau     K : pick biru\nSPASI : garis kuning — tekan atau tahan sesuai panjangnya\nESC : jeda / lanjutkan\n\nTekan saat not mencapai lingkaran putih di depan pesawat.\nUntuk garis panjang, tahan sampai ekornya melewati lingkaran.",400,330,840,245,21,AriaPalette.Muted);
-            Button(informationPage.transform,"MENGERTI",560,640,480,60,Orchid,AriaPalette.Space,22).onClick.AddListener(()=>informationPage.SetActive(false));
+            Panel(informationPage.transform,"InformationCard",264,128,1072,696,new Color(.035f,.027f,.09f));
+            Text(informationPage.transform,"TENTANG ARIA SYMPHONY",300,152,1000,60,36,AriaPalette.Ink,FontStyles.Bold);
+            Panel(informationPage.transform,"InformationDivider",300,228,1000,2,Orchid);
+            Text(informationPage.transform,"CARA BERMAIN",300,266,460,35,22,Orchid,FontStyles.Bold);
+            Text(informationPage.transform,"A / D : arahkan pesawat dan ambil panah\nJ : not hijau     K : not biru\nSPASI : tekan atau tahan garis kuning\nESC : jeda / lanjutkan\n\nTekan saat not mencapai lingkaran putih di depan pesawat. Untuk pita panjang, tahan sampai ekornya melewati lingkaran.",300,318,460,270,20,AriaPalette.Muted);
+            Text(informationPage.transform,"PEMBUAT",820,266,480,35,22,Orchid,FontStyles.Bold);
+            string[] creators={"1. Rionaldi Suhandafa","2. Rimba Nevada","3. Muhammad Naufal Dzakwan"};
+            string[] studentIds={"245150200111045","245150201111013","245150207111098"};
+            for(int i=0;i<creators.Length;i++)
+            {
+                Text(informationPage.transform,creators[i],820,318+i*88,480,34,22,AriaPalette.Ink,FontStyles.Bold);
+                Text(informationPage.transform,studentIds[i],820,353+i*88,480,28,19,AriaPalette.Muted);
+            }
+            var disclaimer=Panel(informationPage.transform,"AIDisclaimer",300,620,1000,66,new Color(.18f,.10f,.29f));
+            Text(disclaimer.transform,"Dalam pembuatan game ini dibantu dengan AI",22,18,956,32,22,AriaPalette.Ink);
+            Button(informationPage.transform,"MENGERTI",560,734,480,60,Orchid,AriaPalette.Space,22).onClick.AddListener(()=>informationPage.SetActive(false));
             settingsPage.GetComponent<UnityEngine.UI.Image>().raycastTarget=true;
             informationPage.GetComponent<UnityEngine.UI.Image>().raycastTarget=true;
             settingsPage.SetActive(false);informationPage.SetActive(false);
