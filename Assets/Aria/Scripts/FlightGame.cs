@@ -19,8 +19,13 @@ namespace AriaSymphony
         AudioSource music;
         AudioSource effects;
         AudioClip tapSound;
+        AudioClip menuMusic;
         AudioClip clickSound;
         AudioClip finishSound;
+        bool previewing;
+        float menuFade;
+        float previewStart;
+        const float PreviewDuration = 25;
         double dspStart;
         double pausedDsp;
         double stoppedTime;
@@ -57,7 +62,10 @@ namespace AriaSymphony
             effects.playOnAwake = false;
             effects.spatialBlend = 0;
             effects.volume = EffectsVolume;
-            tapSound = Tone("MusicalTap", .065f, 1046, 1568);
+            tapSound = Resources.Load<AudioClip>("Audio/NoteHit");
+            menuMusic = Resources.Load<AudioClip>("Audio/MenuMagicSpace");
+            if (tapSound == null || menuMusic == null)
+                throw new InvalidOperationException("Audio hit dan musik menu belum tersedia.");
             clickSound = Tone("FlightDeckClick", .035f, 480, 660);
             finishSound = Tone("FlightComplete", .48f, 523, 1046);
             world.Initialize();
@@ -73,6 +81,7 @@ namespace AriaSymphony
             float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
             if (State != FlightState.Playing)
             {
+                if (State == FlightState.Menu) UpdateMenuMusic(delta);
                 world.SetSkillVisuals(null, 0);
                 world.Render(delta, 10, 1, false, 0);
                 return;
@@ -114,9 +123,8 @@ namespace AriaSymphony
         public void SelectSong(int index)
         {
             if(State!=FlightState.Menu || index<0 || index>=songs.Length)return;
-            music.Stop();
             SelectedSong=index;
-            music.clip=CurrentSong.Audio;
+            PlayMenuMusic(true);
             effects.PlayOneShot(clickSound);
             ui.Select(SelectedCharacter,SelectedDifficulty);
         }
@@ -140,6 +148,8 @@ namespace AriaSymphony
         public void StartRun()
         {
             music.Stop();
+            music.loop = false;
+            music.volume = MusicVolume;
             effects.Stop();
             Session = new RhythmSession(CurrentChart,(SkillKind)SelectedCharacter);
             world.ResetFlight();
@@ -227,7 +237,7 @@ namespace AriaSymphony
             var note = CurrentChart.notes[index];
             if (note.IsSpace) world.ImpactSpace(result, rescued);
             else world.Impact(note.DisplayLane, result, rescued);
-            if (result != Judgement.Miss) effects.PlayOneShot(tapSound,result==Judgement.Perfect?.45f:.28f);
+            if (result != Judgement.Miss) effects.PlayOneShot(tapSound,.8f);
         }
 
         public void TogglePause()
@@ -296,7 +306,7 @@ namespace AriaSymphony
         public void SetMusicVolume(float value)
         {
             MusicVolume=Mathf.Clamp01(value);
-            music.volume=MusicVolume;
+            music.volume=MusicVolume * (State == FlightState.Menu ? .55f * menuFade : 1);
             PlayerPrefs.SetFloat("Aria.MusicVolume",MusicVolume);
         }
 
@@ -305,6 +315,41 @@ namespace AriaSymphony
             EffectsVolume=Mathf.Clamp01(value);
             effects.volume=EffectsVolume;
             PlayerPrefs.SetFloat("Aria.EffectsVolume",EffectsVolume);
+        }
+
+        public void PlayMenuMusic(bool preview)
+        {
+            if (State != FlightState.Menu) return;
+            var clip = preview ? CurrentSong.Audio : menuMusic;
+            if (music.clip == clip && music.isPlaying) return;
+            music.Stop();
+            previewing = preview;
+            previewStart = Mathf.Min(35, clip.length * .2f);
+            music.clip = clip;
+            music.loop = !preview;
+            music.pitch = 1;
+            music.time = preview ? previewStart : 0;
+            menuFade = 0;
+            music.volume = 0;
+            music.Play();
+        }
+
+        void UpdateMenuMusic(float delta)
+        {
+            float target = 1;
+            if (previewing)
+            {
+                float remaining = previewStart + PreviewDuration - music.time;
+                target = Mathf.Clamp01(remaining / .4f);
+                if (remaining <= 0)
+                {
+                    music.time = previewStart;
+                    menuFade = 0;
+                    target = 1;
+                }
+            }
+            menuFade = Mathf.MoveTowards(menuFade, target, delta / .4f);
+            music.volume = MusicVolume * .55f * menuFade;
         }
 
         static AudioClip Tone(string name,float seconds,float low,float high)
@@ -326,7 +371,6 @@ namespace AriaSymphony
 
         void OnDestroy()
         {
-            if(tapSound!=null) Destroy(tapSound);
             if(clickSound!=null) Destroy(clickSound);
             if(finishSound!=null) Destroy(finishSound);
         }

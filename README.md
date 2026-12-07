@@ -57,6 +57,8 @@ Pertahankan `AriaSymphony_Data`, `UnityPlayer.so` dan library pendamping di samp
 
 Dashboard menampilkan tiga piringan berputar dengan sampul yang diberikan pengguna. Pilih piringan, atau gunakan tombol kiri/kanan pada detail lagu. Judul, gambar, durasi, HUD, pause dan hasil mengikuti lagu terpilih; rekor tersimpan terpisah per lagu/kesulitan. Detail lagu menampilkan kesulitan, jumlah not, serta rekor lokal; pemilihan pilot memakai empat kartu. Pause menampilkan detail lagu, waktu, serta pilot dan skill, dengan tombol kembali, ulang, dan lanjutkan.
 
+Halaman koleksi memutar instrumental **Magic Space**. Detail lagu memutar cuplikan 25 detik dari lagu yang dipilih; memilih kesulitan atau pilot tidak mengulang cuplikan. Mulai Terbang selalu memulai lagu dari awal. Hit/Good/Perfect memberi bunyi chime pendek 120 ms. Volume musik menu/preview mengikuti pengaturan Musik, sedangkan bunyi hit mengikuti Efek. Sumber audio CC0 tercatat di `Docs/AudioCredits.md`; alur dan pengujiannya ada di `Docs/MenuAudio.md`.
+
 Efek dan Spasi tahan mengikuti pause dan dibersihkan ketika ulang lagu atau kembali ke menu. Pembaruan terbaru mengurangi kepadatan chart dan menambahkan pasangan not setengah ketukan; tempo audio, aturan skor, dan parameter skill tetap. Detail menu/tahan ada di `Docs/OrbitalMenuHolds.md`, dan tambahan lagu/percikan ada di `Docs/SongLibrary.md`. Detail pemeriksaan visual lama ada di `Docs/VisualPolish.md`, perubahan kontrol di `Docs/NoteControls.md`, serta koreksi lingkaran dan kamera terbaru di `Docs/FollowingTarget.md`.
 
 ## Pilot dan skill
